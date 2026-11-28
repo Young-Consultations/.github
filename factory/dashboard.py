@@ -25,10 +25,12 @@ ALLOWED_LINKS = frozenset({p.PR_URL, p.SOURCE_URL, p.RUN_URL, p.RELEASE_URL, PER
     | {p.ORG + "consulting-playbook/actions/runs/" + rid for rid in p.CI_IDS})
 
 
-def snapshot_for(scenario: str) -> dict:
-    """Load the one frozen fixture; synthetic examples never persist or refresh it."""
+def snapshot_for(scenario: str) -> tuple[dict, str]:
+    """Return the accepted projection and separate scenario application status."""
     as_of = STALE_TIME if scenario in ("Stale observation", "Changed PR + stale observation",
                                       "Altered observation timestamp") else REFERENCE_TIME
+    if scenario not in SCENARIOS:
+        return p.project(None, as_of), "Unknown scenario; not applied."
     try:
         if not stat.S_ISREG(FIXTURE.lstat().st_mode):
             raise p.EvidenceError("NOT_REGULAR_FIXTURE")
@@ -37,14 +39,13 @@ def snapshot_for(scenario: str) -> dict:
     except (OSError, p.EvidenceError):
         snapshot = p.project(None, as_of)
         snapshot["problems"] = ["LOCAL_FIXTURE_UNAVAILABLE_OR_INVALID"]
-        return snapshot
+        return snapshot, "Fixture unavailable or invalid; no synthetic mutation applied."
     # First validate the reference. Never mutate unvalidated fixture structure or
     # let a synthetic mutation conceal a pre-existing evidence problem.
     reference = p.project(data, REFERENCE_TIME)
     if reference["problems"]:
-        return p.project(data, as_of)
-    if scenario not in SCENARIOS:
-        return p.project(None, as_of)
+        return (p.project(data, as_of),
+                "Reference evidence has problems; no synthetic mutation applied. Selected assessment time still applies.")
     if scenario == "Missing receipt":
         data["journal"] = [row for row in data["journal"] if row["kind"] != "receipt"]
     elif scenario == "Conflicting receipt":
@@ -58,7 +59,13 @@ def snapshot_for(scenario: str) -> dict:
         del data["accounting"]
     elif scenario == "Altered observation timestamp":
         data["observed_at"] = "2026-12-01T20:21:38Z"
-    return p.project(data, as_of)
+    if scenario == "Frozen reference":
+        status = "Frozen reference; no synthetic mutation."
+    elif scenario == "Stale observation":
+        status = "Simulated assessment time applied; no fixture mutation."
+    else:
+        status = "Synthetic fixture mutation applied in memory."
+    return p.project(data, as_of), status
 
 
 def _value(st, label, value):
@@ -108,7 +115,7 @@ def render(st, snapshot: dict, view: str):
     if view == "Attention":
         st.header("Attention")
         _value(st, "Safe next action", snapshot["safe_next_action"])
-        _value(st, "Historical acceptance", snapshot["historical_acceptance"])
+        _claim(st, snapshot, "historical_acceptance", "Historical acceptance")
         _links(st, [p.SOURCE_URL, p.PR_URL])
         st.caption("Source navigation only; these links do not imply verified evidence.")
     elif view == "Delivery":
@@ -172,7 +179,9 @@ def main():
     scenario = st.selectbox("Historical / synthetic evidence scenario", SCENARIOS)
     st.caption("Frozen reference is historical; all other scenarios are simulated in memory.")
     view = st.selectbox("View", VIEWS)
-    render(st, snapshot_for(scenario), view)
+    snapshot, status = snapshot_for(scenario)
+    _value(st, "Scenario application", status)
+    render(st, snapshot, view)
 
 
 if __name__ == "__main__":

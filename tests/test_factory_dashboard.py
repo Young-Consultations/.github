@@ -29,7 +29,15 @@ class RecordingUI:
         return [value for kind, value in self.events if kind == method]
 
 
-@pytest.mark.parametrize("scenario,expected,freshness,problems", [
+def expected_scenario_status(scenario):
+    if scenario == "Frozen reference":
+        return "Frozen reference; no synthetic mutation."
+    if scenario == "Stale observation":
+        return "Simulated assessment time applied; no fixture mutation."
+    return "Synthetic fixture mutation applied in memory."
+
+
+SCENARIO_CASES = [
     ("Frozen reference", "recorded-exact-head-at-observation", "recent-historical", []),
     ("Stale observation", "unknown", "stale", ["STALE_OBSERVATION"]),
     ("Missing receipt", "blocked", "recent-historical", ["MISSING_JOURNAL"]),
@@ -37,11 +45,15 @@ class RecordingUI:
     ("Changed PR + stale observation", "blocked", "stale", ["STALE_OBSERVATION", "PR_REVISION_CHANGED"]),
     ("Unknown accounting", "recorded-exact-head-at-observation", "recent-historical", ["ACCOUNTING_UNKNOWN"]),
     ("Altered observation timestamp", "blocked", "unknown", ["OBSERVATION_TIMESTAMP_MISMATCH"]),
-])
+]
+
+
+@pytest.mark.parametrize("scenario,expected,freshness,problems", SCENARIO_CASES)
 @pytest.mark.parametrize("view", d.VIEWS)
 def test_each_view_and_scenario(scenario, expected, freshness, problems, view):
     before = d.FIXTURE.read_bytes()
-    snap = d.snapshot_for(scenario)
+    snap, status = d.snapshot_for(scenario)
+    assert status == expected_scenario_status(scenario)
     ui = RecordingUI()
     d.render(ui, snap, view)
     assert snap["current_acceptance"] == expected
@@ -57,11 +69,11 @@ def test_each_view_and_scenario(scenario, expected, freshness, problems, view):
     assert all(problem in ui.text_values() for problem in problems)
     assert all(link.rsplit("](", 1)[1][:-1] in d.ALLOWED_LINKS for link in ui.messages("markdown"))
     assert d.FIXTURE.read_bytes() == before
-    assert snap == d.snapshot_for(scenario)
+    assert (snap, status) == d.snapshot_for(scenario)
 
 
 def test_reference_delivery_and_quality_evidence():
-    snap = d.snapshot_for(d.SCENARIOS[0])
+    snap = d.snapshot_for(d.SCENARIOS[0])[0]
     ui = RecordingUI()
     d.render(ui, snap, "Delivery")
     for val in (p.HEAD, p.BASE, p.DELIVERY, p.CONTROL, p.ADAPTER, "recorded-owner-accepted",
@@ -80,7 +92,7 @@ def test_reference_delivery_and_quality_evidence():
 
 
 def test_changed_revision_not_linked_or_current():
-    snap = d.snapshot_for("Changed PR + stale observation")
+    snap = d.snapshot_for("Changed PR + stale observation")[0]
     ui = RecordingUI()
     d.render(ui, snap, "Delivery")
     assert "unverified-fixture-claim" in ui.text_values()
@@ -92,15 +104,15 @@ def test_changed_revision_not_linked_or_current():
 
 def test_accounting_and_identity_not_live():
     ui = RecordingUI()
-    d.render(ui, d.snapshot_for("Frozen reference"), "Operations")
+    d.render(ui, d.snapshot_for("Frozen reference")[0], "Operations")
     assert "0.05018" in ui.text_values()
     assert "Historical estimated USD (not invoice)" in ui.messages("caption")
     ui = RecordingUI()
-    d.render(ui, d.snapshot_for("Unknown accounting"), "Operations")
+    d.render(ui, d.snapshot_for("Unknown accounting")[0], "Operations")
     assert "0.05018" not in ui.text_values() and "Unknown" in ui.text_values()
     assert "False" in ui.text_values()
     ui = RecordingUI()
-    d.render(ui, d.snapshot_for("Frozen reference"), "Identity")
+    d.render(ui, d.snapshot_for("Frozen reference")[0], "Identity")
     assert any("Installation and grants not verified" in x for x in ui.text_values())
     assert any(d.PERMISSIONS_URL in x for x in ui.messages("markdown"))
 
@@ -114,7 +126,7 @@ def test_unavailable_malformed_fixture_safe(tmp_path, monkeypatch, raw):
     monkeypatch.setattr(d, "FIXTURE", fixture)
     # Synthetic scenarios cannot conceal a pre-existing evidence problem.
     for scenario in d.SCENARIOS:
-        snap = d.snapshot_for(scenario)
+        snap = d.snapshot_for(scenario)[0]
         assert snap["current_acceptance"] == "blocked" and snap["current_authority"] == "held"
         assert snap["problems"] and not snap["ci_evidence"]
         ui = RecordingUI()
@@ -127,9 +139,9 @@ def test_untrusted_link_and_unknown_view():
     ui = RecordingUI()
     d._links(ui, ["https://untrusted.invalid/secret", p.PR_URL, p.PR_URL])
     assert len(ui.messages("markdown")) == 1 and "untrusted.invalid" not in str(ui.events)
-    d.render(ui, d.snapshot_for("Frozen reference"), "unrecognized")
+    d.render(ui, d.snapshot_for("Frozen reference")[0], "unrecognized")
     assert "Unknown view; no action authorized." in ui.messages("error")
-    assert d.snapshot_for("unrecognized")["current_acceptance"] == "blocked"
+    assert d.snapshot_for("unrecognized")[0]["current_acceptance"] == "blocked"
 
 
 def test_no_application_external_effects():
@@ -153,27 +165,51 @@ def test_no_application_external_effects():
         stack.enter_context(patch.object(Path, "open", fixture_only))
         stack.enter_context(patch("builtins.open", deny))
         for scenario in d.SCENARIOS:
-            snap = d.snapshot_for(scenario)
+            snap = d.snapshot_for(scenario)[0]
             for view in d.VIEWS:
                 d.render(RecordingUI(), snap, view)
     assert effects == []
 
 
 def test_real_streamlit_widgets_if_installed(monkeypatch):
+    monkeypatch.setenv("STREAMLIT_BROWSER_GATHER_USAGE_STATS", "false")
     pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
-    monkeypatch.setenv("STREAMLIT_BROWSER_GATHER_USAGE_STATS", "false")
     app = AppTest.from_file(str(Path(d.__file__))).run()
     assert not app.exception
     assert "HELD" in app.warning[0].value
-    for scenario in ("Frozen reference", "Changed PR + stale observation", "Missing receipt"):
+    # Finish on the reference again to catch retained warning/state after reruns.
+    for scenario, expected, freshness, problems in [*SCENARIO_CASES, SCENARIO_CASES[0]]:
+        snapshot, status = d.snapshot_for(scenario)
         app.selectbox[0].set_value(scenario).run()
         for view in d.VIEWS:
             app.selectbox[1].set_value(view).run()
             assert not app.exception
             assert app.header[0].value == view
             assert "HELD" in app.warning[0].value
-        assert bool(app.error) == (scenario != "Frozen reference")
+            assert bool(app.error) == bool(problems)
+            texts = [node.value for node in app.get("text")]
+            markdown = [node.value for node in app.get("markdown")]
+            assert expected in texts and freshness in texts
+            assert status in texts
+            assert snapshot["provenance"]["current_acceptance"]["confidence"] in texts
+            all_problems = {problem for case in SCENARIO_CASES for problem in case[3]}
+            assert all_problems.intersection(texts) == set(problems)
+            if view in ("Attention", "Delivery"):
+                assert snapshot["historical_acceptance"] in texts
+                proof = snapshot["provenance"]["historical_acceptance"]
+                assert proof["confidence"] in texts
+                assert all(any(url in value for value in markdown) for url in proof["sources"])
+            if view == "Quality":
+                assert snapshot["provenance"]["verification"]["confidence"] in texts
+                assert all(any(row["url"] in value for value in markdown) for row in snapshot["ci_evidence"])
+            if view == "Operations":
+                accounting = snapshot["accounting"]
+                assert accounting["confidence"] in texts
+                if accounting["estimated_usd"] is None:
+                    assert "Unknown" in texts and "0.05018" not in texts
+                else:
+                    assert accounting["estimated_usd"] in texts
 
 
 def test_nonregular_fixture_not_opened(tmp_path, monkeypatch):
@@ -187,13 +223,20 @@ def test_nonregular_fixture_not_opened(tmp_path, monkeypatch):
     for path in (symlink, fifo, tmp_path):
         monkeypatch.setattr(d, "FIXTURE", path)
         with patch.object(Path, "open", side_effect=AssertionError("nonregular fixture opened")) as open_:
-            snap = d.snapshot_for("Frozen reference")
+            snap = d.snapshot_for("Frozen reference")[0]
             assert snap["current_acceptance"] == "blocked"
             assert snap["problems"] == ["LOCAL_FIXTURE_UNAVAILABLE_OR_INVALID"]
             open_.assert_not_called()
 
 
-def test_main_entrypoint_with_recording_ui(monkeypatch):
+@pytest.mark.parametrize("invalid_reference", [False, True])
+def test_main_entrypoint_with_recording_ui(monkeypatch, tmp_path, invalid_reference):
+    if invalid_reference:
+        data = p.load_fixture(d.FIXTURE.read_bytes())
+        data["journal"] = [row for row in data["journal"] if row["kind"] != "receipt"]
+        fixture = tmp_path / "fixture.json"
+        fixture.write_text(json.dumps(data))
+        monkeypatch.setattr(d, "FIXTURE", fixture)
     class EntryUI(RecordingUI):
         def set_page_config(self, **kwargs):
             self.events.append(("config", kwargs))
@@ -210,6 +253,51 @@ def test_main_entrypoint_with_recording_ui(monkeypatch):
     d.main()
     assert ui.messages("config") == [{"page_title": "Software Factory", "layout": "centered"}]
     assert ui.messages("header") == ["Delivery"]
-    assert "PR_REVISION_CHANGED" in ui.text_values()
     assert "STALE_OBSERVATION" in ui.text_values()
     assert "HELD" in ui.messages("warning")[0]
+    if invalid_reference:
+        assert "MISSING_JOURNAL" in ui.text_values()
+        assert "PR_REVISION_CHANGED" not in ui.text_values()
+        assert "Reference evidence has problems; no synthetic mutation applied. Selected assessment time still applies." in ui.text_values()
+    else:
+        assert "PR_REVISION_CHANGED" in ui.text_values()
+        assert "Synthetic fixture mutation applied in memory." in ui.text_values()
+
+
+@pytest.mark.parametrize("scenario", ["Frozen reference", "Stale observation",
+    "Changed PR + stale observation", "Missing receipt", "Conflicting receipt"])
+def test_attention_historical_claim_has_associated_provenance(scenario):
+    snapshot, _ = d.snapshot_for(scenario)
+    ui = RecordingUI()
+    d.render(ui, snapshot, "Attention")
+    proof = snapshot["provenance"]["historical_acceptance"]
+    start = ui.events.index(("caption", "Historical acceptance"))
+    expected = [("caption", "Historical acceptance"), ("text", snapshot["historical_acceptance"]),
+                ("caption", "Evidence confidence"), ("text", proof["confidence"])]
+    expected += [("markdown", f"[Inspect source: {url.split(p.ORG)[-1]}]({url})")
+                 for url in proof["sources"]]
+    assert ui.events[start:start + len(expected)] == expected
+
+
+def test_invalid_reference_reports_skipped_mutation(tmp_path, monkeypatch):
+    data = p.load_fixture(d.FIXTURE.read_bytes())
+    data["journal"] = [row for row in data["journal"] if row["kind"] != "receipt"]
+    fixture = tmp_path / "fixture.json"
+    fixture.write_text(json.dumps(data))
+    monkeypatch.setattr(d, "FIXTURE", fixture)
+    snapshot, status = d.snapshot_for("Changed PR + stale observation")
+    assert snapshot["problems"] == ["STALE_OBSERVATION", "MISSING_JOURNAL"]
+    assert snapshot["current_acceptance"] == "blocked"
+    assert snapshot["current_authority"] == "held"
+    assert snapshot["observed_revision"] is None
+    assert status == "Reference evidence has problems; no synthetic mutation applied. Selected assessment time still applies."
+    assert "scenario_status" not in snapshot  # UI status must not amend projection schema
+    assert p.load_fixture(fixture.read_bytes()) == data
+
+
+def test_unavailable_and_unknown_scenarios_report_no_application(tmp_path, monkeypatch):
+    monkeypatch.setattr(d, "FIXTURE", tmp_path / "missing.json")
+    snapshot, status = d.snapshot_for("Changed PR + stale observation")
+    assert snapshot["problems"] == ["LOCAL_FIXTURE_UNAVAILABLE_OR_INVALID"]
+    assert status == "Fixture unavailable or invalid; no synthetic mutation applied."
+    assert d.snapshot_for("unknown")[1] == "Unknown scenario; not applied."
