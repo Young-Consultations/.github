@@ -34,6 +34,14 @@ RUNS = {
     "execution": ("46159064631", ADAPTER, "consulting-playbook"),
     "projection": ("46161262669", SOURCE_BASE, "portfolio-tasks"),
 }
+# Frozen reviewed observation, not a refreshable timestamp or a live clock.
+OBSERVED_AT = "2026-11-28T20:21:38Z"
+JOURNAL_TIMES = {
+    "admission": "2026-11-28T15:17:15Z",
+    "receipt": "2026-11-28T15:42:17Z",
+    "forward": "2026-11-28T15:42:19Z",
+    "projection": "2026-11-28T15:42:31Z",
+}
 FRESHNESS = timedelta(hours=24)  # prototype display threshold, not V5 readiness
 MAX_BYTES = 64 * 1024
 MAX_RECORDS = 32
@@ -105,6 +113,7 @@ def _records(data: Any) -> dict:
         _require(row["comment_id"] == cid and row["author"] == author and
                  row["url"] == SOURCE_URL + "#issuecomment-" + cid, "UNTRUSTED_JOURNAL")
         timestamp(row["created_at"])
+        _require(row["created_at"] == JOURNAL_TIMES[kind], "JOURNAL_TIMESTAMP_MISMATCH")
         if kind in records:
             _require(records[kind] == row, "CONFLICTING_JOURNAL")
         records[kind] = row
@@ -146,12 +155,13 @@ def _check_runs(rows: Any) -> None:
         _require(type(rows[kind]["attempt"]) is int, "INVALID_ATTEMPT")
 
 
-def _check_ci(rows: Any) -> None:
+def _check_ci(rows: Any) -> list:
     _require(isinstance(rows, list) and len(rows) == len(CI_IDS), "CI_MISSING_OR_DUPLICATE")
     expected = [{"run_id": rid, "head_sha": HEAD, "conclusion": "success", "status": "completed",
                  "attempt": 1, "url": ORG + "consulting-playbook/actions/runs/" + rid} for rid in CI_IDS]
     _require(all(isinstance(row, dict) and type(row.get("attempt")) is int for row in rows), "INVALID_ATTEMPT")
     _require(all(any(row == item for row in rows) for item in expected), "CI_HEAD_OR_RESULT_MISMATCH")
+    return expected
 
 
 def _accounting(value: Any) -> dict:
@@ -174,6 +184,10 @@ def project(data: Any, as_of: str) -> dict:
         "historical_acceptance": "unknown", "current_acceptance": "unknown", "integration": "unknown",
         "current_authority": "held", "eligible_for_execution": False,
         "attempt": None, "journal_sources": {},
+        "reviewed_revision": None, "observed_revision": None, "ci_evidence": [],
+        "provenance": {axis: {"confidence": "unknown", "sources": []} for axis in
+            ("admission", "execution", "verification", "historical_acceptance",
+             "current_acceptance", "integration", "current_authority")},
         "retired_issue_176": {"eligible_for_execution": False, "disposition": "retired-do-not-replay"},
         "result_sha256": None, "effect_sha256": None, "accounting": _accounting(None),
         "metrics": {"autonomous_completion_rate": None, "human_minutes": None, "throughput": None,
@@ -182,6 +196,10 @@ def project(data: Any, as_of: str) -> dict:
         "sources": {"release": RELEASE_URL, "issue": SOURCE_URL, "pr": PR_URL,
                     "execution": RUN_URL, "acceptance": ORG + ".github/issues/77#issuecomment-7241903278"},
         "safe_next_action": "inspect historical evidence; do not execute"}
+    def provenance(axis: str, confidence: str, *sources: str) -> None:
+        snapshot["provenance"][axis] = {"confidence": confidence, "sources": list(sources)}
+
+    provenance("current_authority", "offline-hard-deny-not-live-policy-observation")
     try:
         _require(isinstance(data, dict), "INVALID_FIXTURE")
         _require(set(data) <= {"schema_version", "kind", "observed_at", "source_issue", "delivery_id",
@@ -191,9 +209,12 @@ def project(data: Any, as_of: str) -> dict:
         _require(data.get("source_issue") == SOURCE and data.get("delivery_id") == DELIVERY and data.get("target") == TARGET,
             "UNSUPPORTED_OR_RETIRED_DELIVERY")
         observed = timestamp(data.get("observed_at"))
+        _require(data["observed_at"] == OBSERVED_AT, "OBSERVATION_TIMESTAMP_MISMATCH")
         _require(observed <= now, "FUTURE_OBSERVATION")
         snapshot["observation_time"] = observed.isoformat().replace("+00:00", "Z")
         snapshot["freshness"] = "stale" if now - observed > FRESHNESS else "recent-historical"
+        if snapshot["freshness"] == "stale":
+            snapshot["problems"].append("STALE_OBSERVATION")
         _exact(data.get("release"), {"control_plane_sha": CONTROL, "adapter_sha": ADAPTER,
             "version": RELEASE, "url": RELEASE_URL}, "RELEASE_MISMATCH")
         records = _records(data.get("journal"))
@@ -203,30 +224,50 @@ def project(data: Any, as_of: str) -> dict:
             attempt={"run_id": RUNS["execution"][0], "run_attempt": 1},
             journal_sources={kind: SOURCE_URL + "#issuecomment-" + cid for kind, (cid, _) in JOURNAL.items()})
         snapshot["sources"].update({kind: ORG + repo + "/actions/runs/" + rid for kind, (rid, _, repo) in RUNS.items()})
-        _check_ci(data.get("ci"))
+        provenance("admission", "matched-frozen-journal", snapshot["journal_sources"]["admission"],
+                   snapshot["sources"]["routing"])
+        provenance("execution", "matched-frozen-result-and-runs", RUN_URL,
+                   *(snapshot["journal_sources"][k] for k in ("receipt", "forward", "projection")),
+                   snapshot["sources"]["projection"])
+        snapshot["ci_evidence"] = _check_ci(data.get("ci"))
+        ci_urls = [row["url"] for row in snapshot["ci_evidence"]]
         snapshot["verification"] = "recorded-exact-head-pass"
+        provenance("verification", "matched-frozen-exact-head-ci", *ci_urls)
         acceptance = {"author": "mightyjoe909", "head_sha": HEAD, "status": "accepted",
             "url": snapshot["sources"]["acceptance"], "created_at": "2026-11-28T16:00:34Z"}
         _exact(data.get("acceptance"), acceptance, "ACCEPTANCE_MISSING_OR_MISMATCH")
         _require(timestamp(acceptance["created_at"]) <= observed, "FUTURE_ACCEPTANCE")
         snapshot["historical_acceptance"] = "recorded-owner-accepted"
+        snapshot["reviewed_revision"] = {"head_sha": HEAD, "base_sha": BASE,
+            "confidence": "matched-frozen-review", "source_url": acceptance["url"]}
+        provenance("historical_acceptance", "matched-frozen-owner-attestation", acceptance["url"], *ci_urls)
         snapshot["accounting"] = _accounting(data.get("accounting"))
         pr = _shape(data.get("pr"), {"url", "head_sha", "base_sha", "state", "draft", "merged"}, "PR_MISSING_OR_MALFORMED")
         _require(pr["url"] == PR_URL and type(pr["draft"]) is bool and type(pr["merged"]) is bool and
             isinstance(pr["head_sha"], str) and re.fullmatch(r"[0-9a-f]{40}", pr["head_sha"]) and
             isinstance(pr["base_sha"], str) and re.fullmatch(r"[0-9a-f]{40}", pr["base_sha"]), "PR_BINDING_MISMATCH")
+        revision_matches = pr["head_sha"] == HEAD and pr["base_sha"] == BASE
+        # Only syntactically validated SHAs may be exposed, and a mismatch is
+        # explicitly unverified fixture input, never a new reviewed observation.
+        snapshot["observed_revision"] = {"head_sha": pr["head_sha"], "base_sha": pr["base_sha"],
+            "confidence": "unverified-fixture-claim"}
         _require(pr["state"] == "open" and pr["draft"] is True and pr["merged"] is False, "PR_STATE_CHANGED_OR_UNSUPPORTED")
+        _require(revision_matches, "PR_REVISION_CHANGED")
+        snapshot["observed_revision"]["confidence"] = "matched-frozen-pr-observation"
         snapshot["integration"] = "observed-open-draft-unmerged"
-        _require(pr["head_sha"] == HEAD and pr["base_sha"] == BASE, "PR_REVISION_CHANGED")
+        provenance("integration", "matched-frozen-pr-observation", PR_URL)
         if snapshot["freshness"] == "stale":
-            snapshot["problems"].append("STALE_OBSERVATION")
+            provenance("current_acceptance", "stale-frozen-observation", PR_URL, acceptance["url"], *ci_urls)
         else:
             snapshot["current_acceptance"] = "recorded-exact-head-at-observation"
+            provenance("current_acceptance", "matched-at-frozen-observation-not-live", PR_URL,
+                       acceptance["url"], *ci_urls)
         if snapshot["accounting"]["confidence"] == "unknown":
             snapshot["problems"].append("ACCOUNTING_UNKNOWN")
     except EvidenceError as exc:
         snapshot["problems"].append(str(exc))
         snapshot["current_acceptance"] = "blocked"
+        provenance("current_acceptance", "evidence-rejected")
         snapshot["safe_next_action"] = "reconcile evidence offline; do not execute"
     return snapshot
 

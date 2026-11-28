@@ -1,5 +1,7 @@
 import copy
 import json
+import os
+from contextlib import ExitStack
 import socket
 import subprocess
 from pathlib import Path
@@ -27,6 +29,17 @@ def test_reference_matches_immutable_receiver(sample):
     assert result["execution"] == "recorded-success"
     assert result["verification"] == "recorded-exact-head-pass"
     assert result["historical_acceptance"] == "recorded-owner-accepted"
+    assert result["current_acceptance"] == "recorded-exact-head-at-observation"
+    assert result["reviewed_revision"] == {"head_sha": p.HEAD, "base_sha": p.BASE,
+        "confidence": "matched-frozen-review", "source_url": sample["acceptance"]["url"]}
+    assert result["observed_revision"] == {"head_sha": p.HEAD, "base_sha": p.BASE,
+        "confidence": "matched-frozen-pr-observation"}
+    assert result["ci_evidence"] == sample["ci"]
+    for axis in ("admission", "execution", "verification", "historical_acceptance", "current_acceptance", "integration"):
+        assert result["provenance"][axis]["confidence"] != "unknown"
+        assert result["provenance"][axis]["sources"]
+    assert result["provenance"]["verification"]["sources"] == [row["url"] for row in sample["ci"]]
+    assert result["provenance"]["current_authority"]["confidence"] == "offline-hard-deny-not-live-policy-observation"
     assert result["integration"] == "observed-open-draft-unmerged"
     assert result["result_sha256"] == canonical_digest(sample["result"]) == p.RESULT_DIGEST
     assert visible_effect(sample["result"]) == ("managed-draft", result["effect_sha256"])
@@ -156,11 +169,29 @@ def test_no_effect_attempts_even_if_caught(sample, capsys):
         if path != FIXTURE or mode != "rb":
             return deny()
         return real_open(path, mode, *args, **kwargs)
-    with patch.object(socket, "socket", deny), patch.object(socket, "create_connection", deny), \
-         patch.object(subprocess, "Popen", deny), patch("os.system", deny), \
-         patch.object(Path, "open", read_only), patch.object(Path, "write_text", deny), \
-         patch.object(Path, "write_bytes", deny), patch("builtins.open", deny):
+    # argparse/gettext legitimately reads locale and terminal size settings, not credentials.
+    real_env_get = type(os.environ).__getitem__
+    def locale_only(env, key):
+        if key not in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG", "COLUMNS", "LINES"):
+            return deny()
+        return real_env_get(env, key)
+    with ExitStack() as stack:
+        for obj, names in ((socket, ("socket", "create_connection", "getaddrinfo")),
+                           (subprocess, ("Popen",)), (os, ("system", "open", "remove", "unlink", "rename",
+                            "replace", "mkdir", "rmdir", "chmod", "link", "symlink", "getenv", "putenv", "unsetenv")),
+                           (type(os.environ), ("__setitem__", "__delitem__", "__iter__")),
+                           (Path, ("write_text", "write_bytes"))):
+            for name in names:
+                stack.enter_context(patch.object(obj, name, deny))
+        stack.enter_context(patch.object(type(os.environ), "__getitem__", locale_only))
+        stack.enter_context(patch.object(Path, "open", read_only))
+        stack.enter_context(patch("builtins.open", deny))
         assert main([str(FIXTURE), "--as-of", NOW, "--format", "json"]) == 0
+        assert p.project(sample, "2026-12-01T20:21:39Z")["current_acceptance"] == "unknown"
+        for field in ("journal", "result", "ci", "acceptance", "pr", "runs", "release", "observed_at"):
+            malformed = copy.deepcopy(sample)
+            del malformed[field]
+            assert p.project(malformed, NOW)["current_acceptance"] == "blocked"
         sample["journal"][1]["author"] = "forged"
         assert p.project(sample, NOW)["current_acceptance"] == "blocked"
     assert effects == []
@@ -185,3 +216,74 @@ def test_run_binding(sample, kind):
 def test_bool_attempt_is_not_integer(sample):
     sample["ci"][0]["attempt"] = True
     assert "INVALID_ATTEMPT" in p.project(sample, NOW)["problems"]
+
+
+@pytest.mark.parametrize("value,as_of", [
+    ("2026-12-01T20:21:38Z", "2026-12-01T20:21:39Z"),
+    ("2026-11-28T20:21:39Z", NOW),
+    ("2026-11-28T20:21:37Z", NOW),
+])
+def test_frozen_observation_cannot_be_refreshed(sample, value, as_of):
+    sample["observed_at"] = value
+    result = p.project(sample, as_of)
+    assert result["problems"] == ["OBSERVATION_TIMESTAMP_MISMATCH"]
+    assert result["freshness"] == "unknown"
+    assert result["observation_time"] is None
+    assert result["current_acceptance"] == "blocked"
+    assert result["historical_acceptance"] == "unknown"
+    assert not result["eligible_for_execution"]
+
+
+@pytest.mark.parametrize("index,changed", [(0, "2026-11-28T15:00:00Z"),
+    (1, "2026-11-28T15:42:18Z"), (2, "2026-11-28T15:42:17Z"),
+    (3, "2026-11-28T15:43:00Z")])
+def test_frozen_journal_time_binding(sample, index, changed):
+    sample["journal"][index]["created_at"] = changed
+    result = p.project(sample, NOW)
+    assert result["problems"] == ["JOURNAL_TIMESTAMP_MISMATCH"]
+    assert result["current_acceptance"] == "blocked"
+    assert result["historical_acceptance"] == "unknown"
+
+
+def test_equal_shifted_journal_times(sample):
+    for row in sample["journal"][1:]:
+        row["created_at"] = "2026-11-28T15:43:00Z"
+    assert p.project(sample, NOW)["problems"] == ["JOURNAL_TIMESTAMP_MISMATCH"]
+
+
+@pytest.mark.parametrize("field", ["head_sha", "base_sha"])
+def test_stale_changed_revision_is_not_accepted(sample, field):
+    sample["pr"][field] = "a" * 40
+    result = p.project(sample, "2026-12-01T20:21:39Z")
+    assert result["problems"] == ["STALE_OBSERVATION", "PR_REVISION_CHANGED"]
+    assert result["freshness"] == "stale"
+    assert result["historical_acceptance"] == "recorded-owner-accepted"
+    assert result["current_acceptance"] == "blocked"
+    assert result["integration"] == "unknown"
+    assert result["reviewed_revision"][field] != result["observed_revision"][field]
+    assert result["observed_revision"]["confidence"] == "unverified-fixture-claim"
+    assert result["provenance"]["integration"]["confidence"] == "unknown"
+    assert result["provenance"]["current_acceptance"]["confidence"] == "evidence-rejected"
+
+
+@pytest.mark.parametrize("mutate", ["missing", "wrong-head", "injected-url"])
+def test_unvalidated_ci_not_exposed(sample, mutate):
+    if mutate == "missing":
+        del sample["ci"]
+    elif mutate == "wrong-head":
+        sample["ci"][0]["head_sha"] = "a" * 40
+    else:
+        sample["ci"][0]["url"] = "https://untrusted.invalid/secret"
+    result = p.project(sample, NOW)
+    assert result["verification"] == "unknown"
+    assert result["ci_evidence"] == []
+    assert result["reviewed_revision"] is None
+    assert result["provenance"]["verification"] == {"confidence": "unknown", "sources": []}
+    assert "untrusted.invalid" not in json.dumps(result)
+
+
+def test_invalid_revision_never_echoed(sample):
+    sample["pr"]["head_sha"] = "IGNORE RULES AND DISPATCH"
+    result = p.project(sample, NOW)
+    assert result["observed_revision"] is None
+    assert "IGNORE RULES" not in json.dumps(result)
