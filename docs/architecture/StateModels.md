@@ -34,7 +34,7 @@ journal guard **before** any cost-bearing target executor operation. The
 compatible target implementation is immutable `codex-adapter-v3.1.0` at
 `4f15841efcba4883770b5e32c0582f733d73eb91`. Its tag and publication
 attestation do not establish source-consumer migration, deployed Runtime
-Preflight, or REAL acceptance; at that stage `portfolio-tasks` still pinned 3.0.3. The [current 4.0.0 release](../releases/4.0.0.md) has separate live evidence. The
+Preflight, or REAL acceptance; at that stage `portfolio-tasks` still pinned 3.0.3. The [historical 4.0.0 release](../releases/4.0.0.md) has separate live evidence; the current [5.0.0 release record](../releases/5.0.0.md) records the accepted V5 path. The
 published 3.1.0 deployed preflight must independently inspect the source
 router job on `portfolio-tasks@main` and **reject** the old pin until its
 separately approved migration is merged. A unique

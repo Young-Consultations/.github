@@ -135,13 +135,17 @@ required for a given registered repository.
 
 ## Current compatibility update
 
+The adopted control plane is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622`, with sole enabled target `consulting-playbook` at `codex-adapter-v5.0.0` (`e4328a6ddde2da6e691b8127b01863b659a5537b`). Portfolio PR #177 migrated the source pin. V5.12b accepted one controlled REAL delivery (#178 / target run 46159064631 / draft PR #110); V5.13 final owner acceptance remains pending. No standing REAL execution authority exists. Rollback is deny-only; DEF-0105 remains accepted-risk. See [V5.0.0 acceptance evidence](releases/5.0.0.md).
+
+### Historical 4.0.0 compatibility update
+
 Published `ai-sdlc-v4.0.0` resolves to reviewed PR #116 merge commit
 `6e51f058bf828b0732cb1b773ba1835acaa1d5cd`. The separate publication attestation
 records that SHA and the generated published runtime. The matching immutable
 target `codex-adapter-v4.0.0` resolves to
 `84964d3ba099630cd5c6101e598bfca5433c74c5`, with report SHA-256
 `1eba66061a253c821110c274fdaebfd6442b0ca4fa4acb4f9761c250a6c9c13b`.
-V2 payload schemas remain unchanged. Published `ai-sdlc-v4.0.0` at `6e51f058bf828b0732cb1b773ba1835acaa1d5cd` is attested by PR #117. Portfolio PR #169 migrated the source pin to 4.0.0; only `consulting-playbook` is enabled, at immutable `codex-adapter-v4.0.0` (`84964d3ba099630cd5c6101e598bfca5433c74c5`). The deployed Runtime Preflight and immutable REAL readiness passed in runs [40800598820](https://github.com/Young-Consultations/.github/actions/runs/40800598820) and [40800767847](https://github.com/Young-Consultations/.github/actions/runs/40800767847). Fresh [source #171](https://github.com/Young-Consultations/portfolio-tasks/issues/171) and [target run 40802447762](https://github.com/Young-Consultations/consulting-playbook/actions/runs/40802447762) established DEF-0125 executor/current-content separation, one model invocation, one managed draft and correlated result. [Consulting PR #99](https://github.com/Young-Consultations/consulting-playbook/pull/99) merged following review; its [acceptance journal](https://github.com/Young-Consultations/consulting-playbook/blob/main/ai-sdlc/engineering-journal/2026-10-28-def-0125-live-acceptance.md) records the October 28 closure. This is specific live-path evidence, not acceptance of terminal-failure replay (#111), other target activation, or future REAL execution. Never replay finalized sources #167 or #170.
+V2 payload schemas remain unchanged. Published `ai-sdlc-v4.0.0` at `6e51f058bf828b0732cb1b773ba1835acaa1d5cd` is attested by PR #117. Portfolio PR #169 migrated the source pin to 4.0.0; at that stage only `consulting-playbook` was enabled, at immutable `codex-adapter-v4.0.0` (`84964d3ba099630cd5c6101e598bfca5433c74c5`). The deployed Runtime Preflight and immutable REAL readiness passed in runs [40800598820](https://github.com/Young-Consultations/.github/actions/runs/40800598820) and [40800767847](https://github.com/Young-Consultations/.github/actions/runs/40800767847). Fresh [source #171](https://github.com/Young-Consultations/portfolio-tasks/issues/171) and [target run 40802447762](https://github.com/Young-Consultations/consulting-playbook/actions/runs/40802447762) established DEF-0125 executor/current-content separation, one model invocation, one managed draft and correlated result. [Consulting PR #99](https://github.com/Young-Consultations/consulting-playbook/pull/99) merged following review; its [acceptance journal](https://github.com/Young-Consultations/consulting-playbook/blob/main/ai-sdlc/engineering-journal/2026-10-28-def-0125-live-acceptance.md) records the October 28 closure. This is specific live-path evidence, not acceptance of terminal-failure replay (#111), other target activation, or future REAL execution. Never replay finalized sources #167 or #170.
 
 
 
@@ -277,9 +281,8 @@ The immutable v4 and earlier manifests retain historical
 `previous_known_good` values. These are **historical identity only**, never
 rollback authority. REAL #151 proved 2.4.4 can lose completed Codex work in
 publication; neither it nor any other predecessor is selected as safe.
-DEF-0105 remains accepted-risk pending operational adoption of the approved
-representation. The immutable v5 tag is published, but is not adopted; publication identity
-and execution gates remain separate.
+DEF-0105 remains accepted-risk despite operational adoption of the approved
+deny-only V5 representation. Publication, adoption and specific execution acceptance are recorded in [5.0.0](releases/5.0.0.md); none grants rollback resume or further REAL authorization.
 
 ### Historical 2.4.0 candidate rollback
 
@@ -295,8 +298,12 @@ as execution success.
 
 ## v5.0.0 historical unpublished candidate (V5.3)
 
+Historical candidate status only; see [current V5 evidence](releases/5.0.0.md).
+
 The approved adapter tag `codex-adapter-v5.0.0` independently resolves to `e4328a6ddde2da6e691b8127b01863b659a5537b`; the staged binding now records that exact immutable identity. The candidate branch composes the reviewed overlay. It does not change deployed main, source pins, activation, credential configuration, or authorize REAL. Candidate SIM and release-aware compatibility checks are evidence only. The published gate must deny this unpublished manifest. No rollback resume is allowed. Protected publication metadata must have no repository or organization fallback; inability to inspect either scope blocks readiness. DEF-0105 remains accepted-risk for the deployed v4 baseline. DEF-0147 remains investigating until a scheduled compatibility run on the actual accepted main revision verifies the intended registered targets with the read-only built-in token, no missing router credential, and retained reports; PR/synthetic CI is not that scheduled evidence. Do not dispatch operational workflows, publish the control-plane tag, or enable additional targets without separate approval.
 
-## v5.0.0 publication attestation (V5.5c)
+## Historical v5.0.0 publication attestation (V5.5c)
+
+The following is the original publication-stage disposition, superseded for current operations by [V5.0.0 adoption and acceptance](releases/5.0.0.md). Do not replay the completed gates.
 
 Both immutable tags are independently verified: `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` (tree `e1070f69f575ec72314fde937edf7762c69e5dab`) and `codex-adapter-v5.0.0` at `e4328a6ddde2da6e691b8127b01863b659a5537b`. [Reviewed candidate PR #126](https://github.com/Young-Consultations/.github/pull/126) and [exact post-merge CI](https://github.com/Young-Consultations/.github/actions/runs/45706699192) passed. Attestation changes main metadata only after review/merge; the immutable tag retains its original unpublished candidate manifest. `ATTESTED_PUBLICATION_BLOCKED_ADOPTION` explicitly denies production readiness and activation requests. Owner approved deferral of the actual verify-mode smoke until after tag publication: it journals admission and dispatches a real target, so it is not zero-effect offline CI and requires separate bounded authorization before adoption. Source stays at v4, paid approvals remain held, no credential or activation changes, no rollback resume. DEF-0105 remains accepted-risk; DEF-0147 remains investigating pending actual scheduled verification. No execution or source migration is authorized by this attestation.

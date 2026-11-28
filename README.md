@@ -15,19 +15,15 @@ deprecation, and rollback procedures](docs/releases.md).
 The published `ai-sdlc-v5.0.0` tag resolves to reviewed PR #126 merge
 `3cce887fc393fa80ed8f79308ca9b9c7241ce622`; its immutable consulting adapter
 `codex-adapter-v5.0.0` resolves to `e4328a6ddde2da6e691b8127b01863b659a5537b`.
-The publication attestation records these identities without granting adoption
-or paid execution. Source remains pinned to v4, approvals remain held, and
-actual verify-mode smoke, protected environment verification, no-model canary,
-source migration and deployed readiness remain separate owner-authorized gates.
-See the [v5 runbook](release/staged-v5/README.md).
+The publication attestation, source migration, protected readiness and one governed REAL delivery are accepted as recorded in the [V5.0.0 release record](docs/releases/5.0.0.md). Only consulting-playbook is enabled; further REAL execution requires separate human authorization. V5.13 final owner acceptance is pending. The [staged V5 runbook](release/staged-v5/README.md) is historical evidence, not a sequence to repeat.
 
-The currently deployed [`ai-sdlc-v4.0.0` release](docs/releases/4.0.0.md) resolves
+The historical [`ai-sdlc-v4.0.0` release](docs/releases/4.0.0.md) resolves
 to reviewed PR #116 merge commit `6e51f058bf828b0732cb1b773ba1835acaa1d5cd`.
 The historical v4 manifest/runtime attested that immutable tag separately. Its target is
 `codex-adapter-v4.0.0` at `84964d3ba099630cd5c6101e598bfca5433c74c5`, with report
 SHA-256 `1eba66061a253c821110c274fdaebfd6442b0ca4fa4acb4f9761c250a6c9c13b`.
 Deployment, source migration and DEF-0125 live acceptance are complete for the
-sole enabled consulting target. See the [current release evidence](docs/releases/4.0.0.md).
+sole enabled consulting target. See the [historical V4 evidence](docs/releases/4.0.0.md).
 Runtime Preflight recovery is documented in [the release runbook](docs/releases.md#runtime-preflight-credential-recovery).
 
 The historical attested [`ai-sdlc-v3.1.0` release](docs/releases/3.1.0.md) was
@@ -47,7 +43,7 @@ cost-bearing execution and permits prior managed-draft effects only through
 ownership-verified reuse. The existing `ai-sdlc-contract/v2` payloads remain
 unchanged.
 
-The source now consumes `ai-sdlc-v4.0.0` via portfolio PR #169. Historical
+Portfolio PR #169 previously migrated the source to `ai-sdlc-v4.0.0`; PR #177 superseded that pin with V5. Historical
 3.1.0 and 3.0.3 evidence below is not current deployment authority. Never
 replay finalized failed deliveries, including source #167 or #170.
 
@@ -183,12 +179,12 @@ The sole supported organization path is approved `task-contract/v2` admission
 through [`codex-router.yml`](.github/workflows/codex-router.yml), target-owned
 `execution-input/v2` handling, and canonical `execution-result/v2` return through
 [`codex-result-receiver.yml`](.github/workflows/codex-result-receiver.yml). The receiver validates the authenticated caller and canonical result against the
-source-owned admission journal, records a digest-only durable receipt, deduplicates
+router-owned admission journal on the source issue, records a digest-only durable receipt, deduplicates
 by delivery ID, and forwards one validated `repository_dispatch` projection. It
 loads trusted journal-author identities from
 [`config/codex-result-trust.json`](config/codex-result-trust.json) through a
 self-pinned composite action in the same immutable control-plane release;
-the enabled v3 target supplies only the dedicated
+the enabled V5 target supplies only the dedicated
 `RESULT_WRITER_PRIVATE_KEY`; the receiver mints a fresh short-lived
 `ai-sdlc-result-writer` installation token scoped to `portfolio-tasks` and
 passes only that token to its immutable action. It never uses the
