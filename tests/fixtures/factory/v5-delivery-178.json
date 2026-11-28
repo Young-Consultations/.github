@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "kind": "historical-observation",
+  "observed_at": "2026-11-28T20:21:38Z",
+  "source_issue": "Young-Consultations/portfolio-tasks#178",
+  "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+  "target": "Young-Consultations/consulting-playbook",
+  "release": {
+    "control_plane_sha": "3cce887fc393fa80ed8f79308ca9b9c7241ce622",
+    "adapter_sha": "e4328a6ddde2da6e691b8127b01863b659a5537b",
+    "version": "ai-sdlc-v5.0.0",
+    "url": "https://github.com/Young-Consultations/.github/blob/37c84d0dbba03effc67ee5ee1819e77b5bc9e0c5/docs/releases/5.0.0.md"
+  },
+  "journal": [
+    {
+      "kind": "admission",
+      "comment_id": "7241350474",
+      "author": "mightyjoe909",
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/issues/178#issuecomment-7241350474",
+      "created_at": "2026-11-28T15:17:15Z",
+      "marker": {
+        "contract_version": "ai-sdlc-contract/v2",
+        "correlation_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "source_issue": "Young-Consultations/portfolio-tasks#178",
+        "target_repository": "Young-Consultations/consulting-playbook",
+        "control_plane_release": "ai-sdlc-v5.0.0",
+        "activation_revision": "a36acc1d31b354aa293f4ad9d9610169c0fcce14",
+        "activation_sha256": "d1ade8bf193022e72a35738f5baf61528d98441bee28285c5e65a4c7e1dbd9aa"
+      }
+    },
+    {
+      "kind": "receipt",
+      "comment_id": "7241670537",
+      "author": "ai-sdlc-result-writer[bot]",
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/issues/178#issuecomment-7241670537",
+      "created_at": "2026-11-28T15:42:17Z",
+      "marker": {
+        "contract_version": "ai-sdlc-contract/v2",
+        "correlation_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "source_issue": "Young-Consultations/portfolio-tasks#178",
+        "target_repository": "Young-Consultations/consulting-playbook",
+        "effect_class": "managed-draft",
+        "effect_sha256": "ccbd9350ddd7321035b56af4613fc8073bd8cb83fe1ab84e24ac119d4ff8e9dc",
+        "result_sha256": "f243fbf7a7bc20208a2c50378af946ba9b23975924d2163eb874033dca589568",
+        "receiver_run_id": "46159064631"
+      }
+    },
+    {
+      "kind": "forward",
+      "comment_id": "7241670799",
+      "author": "ai-sdlc-result-writer[bot]",
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/issues/178#issuecomment-7241670799",
+      "created_at": "2026-11-28T15:42:19Z",
+      "marker": {
+        "contract_version": "ai-sdlc-contract/v2",
+        "correlation_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "source_issue": "Young-Consultations/portfolio-tasks#178",
+        "target_repository": "Young-Consultations/consulting-playbook",
+        "effect_class": "managed-draft",
+        "effect_sha256": "ccbd9350ddd7321035b56af4613fc8073bd8cb83fe1ab84e24ac119d4ff8e9dc",
+        "result_sha256": "f243fbf7a7bc20208a2c50378af946ba9b23975924d2163eb874033dca589568"
+      }
+    },
+    {
+      "kind": "projection",
+      "comment_id": "7241673538",
+      "author": "github-actions[bot]",
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/issues/178#issuecomment-7241673538",
+      "created_at": "2026-11-28T15:42:31Z",
+      "marker": {
+        "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+        "result_sha256": "f243fbf7a7bc20208a2c50378af946ba9b23975924d2163eb874033dca589568"
+      }
+    }
+  ],
+  "result": {
+    "branch_name": "codex/task-47fb673bb89bfac5178eb8b14614c4ac",
+    "completed_at": "2026-11-28T15:42:04.650784Z",
+    "contract_version": "ai-sdlc-contract/v2",
+    "correlation_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+    "delivery_id": "task-47fb673bb89bfac5178eb8b14614c4ac",
+    "execution_status": "draft-pr-created",
+    "failure_category": "none",
+    "failure_message": null,
+    "pull_request_url": "https://github.com/Young-Consultations/consulting-playbook/pull/110",
+    "started_at": "2026-11-28T15:41:41.754282Z",
+    "target_repository": "Young-Consultations/consulting-playbook",
+    "test_result": "passed",
+    "validation_result": "passed",
+    "workflow_url": "https://github.com/Young-Consultations/consulting-playbook/actions/runs/46159064631"
+  },
+  "ci": [
+    {
+      "run_id": "46161241897",
+      "head_sha": "cc7915d24960fa81f22182115f6c9447acef730a",
+      "conclusion": "success",
+      "status": "completed",
+      "attempt": 1,
+      "url": "https://github.com/Young-Consultations/consulting-playbook/actions/runs/46161241897"
+    },
+    {
+      "run_id": "46161241914",
+      "head_sha": "cc7915d24960fa81f22182115f6c9447acef730a",
+      "conclusion": "success",
+      "status": "completed",
+      "attempt": 1,
+      "url": "https://github.com/Young-Consultations/consulting-playbook/actions/runs/46161241914"
+    }
+  ],
+  "acceptance": {
+    "author": "mightyjoe909",
+    "head_sha": "cc7915d24960fa81f22182115f6c9447acef730a",
+    "status": "accepted",
+    "url": "https://github.com/Young-Consultations/.github/issues/77#issuecomment-7241903278",
+    "created_at": "2026-11-28T16:00:34Z"
+  },
+  "pr": {
+    "url": "https://github.com/Young-Consultations/consulting-playbook/pull/110",
+    "head_sha": "cc7915d24960fa81f22182115f6c9447acef730a",
+    "base_sha": "f503a98f668e97e1717df07c6897f45515260f5f",
+    "state": "open",
+    "draft": true,
+    "merged": false
+  },
+  "accounting": {
+    "estimated_usd": "0.05018",
+    "provider_requests": 5,
+    "cli_invocations": 1,
+    "invoice_verified": false,
+    "source_url": "https://github.com/Young-Consultations/.github/issues/77#issuecomment-7241840119"
+  },
+  "runs": {
+    "routing": {
+      "run_id": "46159021971",
+      "head_sha": "4f39a86f7601db6a96dcad200c46277b48c72d6c",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/actions/runs/46159021971"
+    },
+    "execution": {
+      "run_id": "46159064631",
+      "head_sha": "e4328a6ddde2da6e691b8127b01863b659a5537b",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Young-Consultations/consulting-playbook/actions/runs/46159064631"
+    },
+    "projection": {
+      "run_id": "46161262669",
+      "head_sha": "4f39a86f7601db6a96dcad200c46277b48c72d6c",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/Young-Consultations/portfolio-tasks/actions/runs/46161262669"
+    }
+  }
+}
