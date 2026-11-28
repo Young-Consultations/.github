@@ -23,7 +23,7 @@ workflow explicitly selects `verify`; the router never derives the mode from
 task type or natural-language instructions. Both modes retain normal contract,
 registry, authorization, correlation, target, and concurrency validation.
 
-`task_id` becomes the unchanged execution `correlation_id`. The requested branch is deterministically derived from it, so retrying the same attempt cannot request multiple draft-PR branches. Draft-only execution is mandatory; this workflow cannot merge.
+In the immutable V5 router, `task_id` becomes both `delivery_id` and `correlation_id`. The requested branch is deterministically derived from it, so retrying the same attempt cannot request multiple draft-PR branches. Draft-only execution is mandatory; this workflow cannot merge.
 
 Rejected routes return a deterministic JSON result and one of: `contract-validation`, `authorization`, `dependency`, `repository-routing`, `publication`, or `unknown`.
 
@@ -38,12 +38,12 @@ group. The target workflow applies the canonical group with
 ## Caller
 
 The following caller example reflects the deployed `portfolio-tasks` source
-pin to 4.0.0 (portfolio PR #169).
+pin to 5.0.0 (portfolio PR #177).
 
 ```yaml
 jobs:
   route:
-    uses: Young-Consultations/.github/.github/workflows/codex-router.yml@ai-sdlc-v4.0.0
+    uses: Young-Consultations/.github/.github/workflows/codex-router.yml@ai-sdlc-v5.0.0
     permissions:
       contents: read
       actions: read
@@ -60,7 +60,7 @@ tokens are supported without calling the user-only `GET /user` endpoint. On
 redelivery, only an identical marker written by that same author is reused;
 untrusted lookalike comments are never admission authority.
 
-Current release and source deployment: see [4.0.0 evidence](releases/4.0.0.md).
+Current release and source deployment: see [5.0.0 evidence](releases/5.0.0.md). V5 accepts only V5 admission releases on the enabled consulting path; historical recovery evidence is not permission to replay. Any further REAL execution requires separate authorization.
 Only the consulting target is enabled. The 3.1.0 terminal-result guard is
 historical predecessor evidence; no replay of a finalized failure is authorized.
 

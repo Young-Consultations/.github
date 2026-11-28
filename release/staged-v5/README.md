@@ -1,6 +1,8 @@
 # v5.0.0 release configuration and one-shot canary runbook
 
-Status: **TAGS PUBLISHED / OPERATIONAL ADOPTION BLOCKED**. The overlay remains the historical review-only candidate; binding.json records verified publication identity, not deployment or execution authority. Never copy its files into the active release merely because the offline tests pass. No tags, credentials, approval labels, activation, workflows or environment settings are changed by the staging tests.
+Current disposition: historical staging and one-shot canary runbook. V5 adoption and one controlled REAL delivery are accepted; see [V5.0.0](../../docs/releases/5.0.0.md). Do not replay completed gates or reuse the canary identity. Final V5.13 owner acceptance remains pending.
+
+Original staging disposition (historical): Status: **TAGS PUBLISHED / OPERATIONAL ADOPTION BLOCKED**. The overlay remains the historical review-only candidate; binding.json records verified publication identity, not deployment or execution authority. Never copy its files into the active release merely because the offline tests pass. No tags, credentials, approval labels, activation, workflows or environment settings are changed by the staging tests.
 
 ## Candidate identity
 

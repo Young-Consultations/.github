@@ -1,5 +1,7 @@
 # v5.0.0 coordinated release preparation (issue #77)
 
+**Historical preparation record.** The original proposal and blockers below describe the prepublication stage, not current authority. See [V5.0.0 adoption and acceptance](../releases/5.0.0.md). Do not replay the completed gates.
+
 Status: **PREPARATION ONLY / BLOCKED ON IMMUTABLE TARGET BINDING**. Do not merge a release manifest or migrate source until the reviewed target tag resolves independently. This plan is not a runtime record or authorization to publish, dispatch, change credentials or activate targets.
 
 ## Verified starting point

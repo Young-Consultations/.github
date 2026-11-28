@@ -178,7 +178,7 @@ adapter of the sole enabled target through deterministic fake Codex/publication
 effects and passes target-produced results through the immutable control-plane
 receiver logic with in-memory journal/forwarding effects. The current release
 and exact deployed source/target identities are recorded in
-[4.0.0 release evidence](docs/releases/4.0.0.md).
+[5.0.0 release evidence](docs/releases/5.0.0.md).
 `TC-MVP-E2E-001-REAL` uses the
 existing source, router, target, receiver, and source-projection path after a
 non-mutating preflight. The REAL execution trigger remains the existing
@@ -187,14 +187,16 @@ plane must not fabricate source approval, impersonate a target, or introduce a
 second execution engine. Passing SIM is required before REAL and never counts
 as REAL acceptance.
 
-Historical compatibility evidence remains immutable and is not current operational
-authority. Published `ai-sdlc-v4.0.0` at `6e51f058bf828b0732cb1b773ba1835acaa1d5cd` is attested by PR #117. Portfolio PR #169 migrated the source pin to 4.0.0; only `consulting-playbook` is enabled, at immutable `codex-adapter-v4.0.0` (`84964d3ba099630cd5c6101e598bfca5433c74c5`). The deployed Runtime Preflight and immutable REAL readiness passed in runs [40800598820](https://github.com/Young-Consultations/.github/actions/runs/40800598820) and [40800767847](https://github.com/Young-Consultations/.github/actions/runs/40800767847). Fresh [source #171](https://github.com/Young-Consultations/portfolio-tasks/issues/171) and [target run 40802447762](https://github.com/Young-Consultations/consulting-playbook/actions/runs/40802447762) established DEF-0125 executor/current-content separation, one model invocation, one managed draft and correlated result. [Consulting PR #99](https://github.com/Young-Consultations/consulting-playbook/pull/99) merged following review; its [acceptance journal](https://github.com/Young-Consultations/consulting-playbook/blob/main/ai-sdlc/engineering-journal/2026-10-28-def-0125-live-acceptance.md) records the October 28 closure. This is specific live-path evidence, not acceptance of terminal-failure replay (#111), other target activation, or future REAL execution. Never replay finalized sources #167 or #170.
+The adopted control plane is `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622`, with sole enabled target `consulting-playbook` at `codex-adapter-v5.0.0` (`e4328a6ddde2da6e691b8127b01863b659a5537b`). Portfolio PR #177 migrated the source pin. V5.12b accepted one controlled REAL delivery (#178 / target run 46159064631 / draft PR #110); V5.13 final owner acceptance remains pending. No standing REAL execution authority exists. Rollback is deny-only; DEF-0105 remains accepted-risk. See the [canonical release record](docs/releases/5.0.0.md).
 
-GH-FR-015 / ADR-007 rollback design (#82): v5 records no reviewed safe rollback available, with null candidate and false resume authority. Historical previous_known_good values are not safe rollback authority. If recovery is required, hold new dispatch and require independently verified recovery composition and separate human resume authorization. Normal preflight health is not rollback permission. See [rollback policy](docs/releases.md#rollback). The staged v5 representation does not change deployed v4 or resolve DEF-0105 before adoption.
+Historical compatibility evidence remains immutable and is not current operational
+authority. Published `ai-sdlc-v4.0.0` at `6e51f058bf828b0732cb1b773ba1835acaa1d5cd` is attested by PR #117. Portfolio PR #169 migrated the source pin to 4.0.0; at that stage only `consulting-playbook` was enabled, at immutable `codex-adapter-v4.0.0` (`84964d3ba099630cd5c6101e598bfca5433c74c5`). The deployed Runtime Preflight and immutable REAL readiness passed in runs [40800598820](https://github.com/Young-Consultations/.github/actions/runs/40800598820) and [40800767847](https://github.com/Young-Consultations/.github/actions/runs/40800767847). Fresh [source #171](https://github.com/Young-Consultations/portfolio-tasks/issues/171) and [target run 40802447762](https://github.com/Young-Consultations/consulting-playbook/actions/runs/40802447762) established DEF-0125 executor/current-content separation, one model invocation, one managed draft and correlated result. [Consulting PR #99](https://github.com/Young-Consultations/consulting-playbook/pull/99) merged following review; its [acceptance journal](https://github.com/Young-Consultations/consulting-playbook/blob/main/ai-sdlc/engineering-journal/2026-10-28-def-0125-live-acceptance.md) records the October 28 closure. This is specific live-path evidence, not acceptance of terminal-failure replay (#111), other target activation, or future REAL execution. Never replay finalized sources #167 or #170.
+
+GH-FR-015 / ADR-007 rollback design (#82): v5 records no reviewed safe rollback available, with null candidate and false resume authority. Historical previous_known_good values are not safe rollback authority. If recovery is required, hold new dispatch and require independently verified recovery composition and separate human resume authorization. Normal preflight health is not rollback permission. See [rollback policy](docs/releases.md#rollback). The deployed V5 representation now enforces denial; DEF-0105 remains accepted-risk, not a safe rollback candidate.
 
 Publication, source migration and REAL acceptance are separate gates. A trusted
 terminal failure must not be replayed; managed-draft reuse requires verified
-identity and ownership. Issue #111 remains a separate acceptance concern.
+identity and ownership. DEF-0151 / issue #111 has accepted offline regression evidence; no live terminal-failure replay was authorized or performed.
 
 Explicitly excluded are exactly-once transport, autonomous approval, automatic
 merge, release or deployment automation authority, production operation,
@@ -247,7 +249,7 @@ git diff --check
 ```
 
 `python scripts/validate_release.py` verifies structural release coherence.
-Use [the current 4.0.0 release record](docs/releases/4.0.0.md) for the exact
+Use [the current 5.0.0 release record](docs/releases/5.0.0.md) for the exact
 published identity and specific accepted path. Before any new REAL delivery,
 require current deployed and immutable readiness evidence as applicable, and
 separate human approval. Never replay a finalized delivery.
@@ -380,8 +382,7 @@ the pre-publication gap that led to this invariant.
 
 No unresolved architectural speculation is recorded here. The current release,
 source pin, and limited live acceptance are documented in
-[4.0.0](docs/releases/4.0.0.md). Organization issue #77, terminal replay #111
-and any new target-enablement decision remain separate; implementation evidence
+[5.0.0](docs/releases/5.0.0.md). Organization #77 remains open for V5.13 closeout; the accepted terminal-replay regression is offline evidence only. Any new target-enablement decision remains separate; implementation evidence
 does not grant authority.
 
 ## Maintenance rule
@@ -501,8 +502,7 @@ The corrective control-plane release is `ai-sdlc-v3.0.1` at
 `ai-sdlc-v3.0.0` remains immutable predecessor evidence. The failed deployed preflight
 reported no `PORTFOLIO_RESULT_SENDERS` mismatch, so the live sender binding
 has already been cut over to `ai-sdlc-result-writer[bot]`. Portfolio-tasks now consumes 3.0.1. That release is immutable predecessor
-evidence; current release and cutover guidance is defined by the 3.0.2 section
-above.
+evidence; at that historical stage the 3.0.2 section above defined cutover guidance. Current guidance is the [V5 release record](docs/releases/5.0.0.md).
 
 ## 3.0.0 published result-writer identity release
 

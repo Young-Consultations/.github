@@ -19,7 +19,7 @@ This is a functional interoperability MVP, not a production-readiness claim.
 ## Compatibility state for this increment
 
 The current compatibility baseline and accepted live path are recorded in
-[4.0.0 release evidence](4.0.0.md). The payload remains
+[5.0.0 release evidence](5.0.0.md). The payload remains
 `ai-sdlc-contract/v2` and fixture oracle version 2.3.0. Only consulting-playbook
 is enabled. Earlier 2.3.2/2.4.0 receiver correction and acceptance planning are
 historical; they do not authorize replay or target activation. The original
@@ -237,7 +237,7 @@ reviewed passing evidence.
 
 ## Risks and remaining governance dependencies
 
-The 4.0.0 live path has been demonstrated as recorded in the release evidence.
+The V5.0.0 live path has been demonstrated and V5.12b accepted as recorded in the [release evidence](5.0.0.md). Final V5.13 owner acceptance remains pending.
 Any further REAL scenario requires current release/readiness evidence and a
 separate human approval. Remaining retention/reconciliation settings and wider
 target enablement are separate governance work.

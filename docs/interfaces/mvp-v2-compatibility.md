@@ -3,9 +3,9 @@
 **Normative status:** organization-owned baseline for consumer alignment.
 **Payload version:** `ai-sdlc-contract/v2` (v3 is out of scope).
 **Payload compatibility baseline:** `ai-sdlc-contract/v2`, fixture `2.3.0`.
-**Current published and attested control-plane compatibility release:** `ai-sdlc-v4.0.0` at `6e51f058bf828b0732cb1b773ba1835acaa1d5cd` (PR #117).
-**Current source-consumer pin:** `ai-sdlc-v4.0.0` through reviewed portfolio-tasks PR #169.
-**Enabled target and live evidence:** [4.0.0 release evidence](../releases/4.0.0.md).
+**Current published and attested control-plane compatibility release:** `ai-sdlc-v5.0.0` at `3cce887fc393fa80ed8f79308ca9b9c7241ce622` (PR #127).
+**Current source-consumer pin:** `ai-sdlc-v5.0.0` through reviewed portfolio-tasks PR #177.
+**Enabled target and live evidence:** [5.0.0 release evidence](../releases/5.0.0.md). The V5 router owns the source-issue admission marker; it binds contract_version, delivery_id, correlation_id, source_issue, target_repository, control_plane_release, activation_revision and activation_sha256. Both delivery_id and correlation_id equal task_id for V5. The enabled consulting adapter and receiver accept V5 admissions only; disabled historical adapters retain their frozen receiver bindings. Source historical reconciliation is not new admission authority.
 
 Published `ai-sdlc-v3.0.3` repairs DEF-0086 by preserving one trusted durable
 admission for an unchanged logical delivery across explicitly reviewed release
@@ -98,16 +98,16 @@ be reinterpreted by rewriting published tags. The tagged 3.1.0 control-plane
 commit and independently reviewed target adapter are immutable;
 publication attestation is recorded in merged PR #114. The source-consumer
 migration, deployed Runtime Preflight and separately governed REAL
-authorization were outstanding at that historical stage. The current 4.0.0
-acceptance record supersedes those pending deployment statements.
+authorization were outstanding at that historical stage. The historical 4.0.0
+acceptance record superseded those pending deployment statements; see current [V5 evidence](../releases/5.0.0.md).
 
 ## Workflow compatibility matrix
 
 | Interface / owner | Workflow | Required inputs | Required secret | Outputs | Consumer rule |
 | --- | --- | --- | --- | --- | --- |
-| Router / `.github` control plane | `.github/workflows/codex-router.yml` | Required `task_payload`; optional `execution_mode` (defaults to `implement`) | `CODEX_ROUTER_TOKEN` | `execution_result`, `correlation_id`, `delivery_id`, `failure_category`, `diagnostic_summary`, `concurrency_group` | Admit only the task rules above, an exact capability entry, and current activation. Rejections are represented in `execution_result`; there is no separate `accepted` output. |
+| Router / `.github` control plane | `.github/workflows/codex-router.yml` | Required `task_payload`; optional `execution_mode` (defaults to `implement`) | `CODEX_ROUTER_TOKEN` | `execution_result`, `correlation_id`, `delivery_id`, `failure_category`, `diagnostic_summary`, `concurrency_group`, `activation_revision`, `activation_sha256` | Admit only the task rules above, an exact capability entry, and current activation. Rejections are represented in `execution_result`; there is no separate `accepted` output. |
 | Target adapter / selected repository | `.github/workflows/codex-execute.yml` at its registry-bound immutable adapter ref, triggered only by `workflow_dispatch` | Exactly two required strings: `execution_input_json` and matching `concurrency_group` | Target-owned executor/publication credentials | No reusable-workflow output is returned to the router; target delivers a canonical result to the receiver separately | No fallback interface is active. Target revalidates identity/contract/policy and can publish only a managed draft. |
-| Result receiver / `.github` control plane | `.github/workflows/codex-result-receiver.yml` | `execution_result`, `source_issue` | In 3.0.0, only `RESULT_WRITER_PRIVATE_KEY`; legacy immutable v2 receivers accepted `CODEX_RESULT_TOKEN`. Targets never supply trusted-author policy. | `accepted`, `delivery_id`, `correlation_id`, `execution_status`, `failure_category`, `diagnostic_summary` | Authenticate, bind, deduplicate/reconcile, durably record, and forward at most one source projection. |
+| Result receiver / `.github` control plane | `.github/workflows/codex-result-receiver.yml` | `execution_result`, `source_issue` | In V5, only `RESULT_WRITER_PRIVATE_KEY`; legacy immutable v2 receivers accepted `CODEX_RESULT_TOKEN`. Targets never supply trusted-author policy. | `accepted`, `delivery_id`, `correlation_id`, `execution_status`, `failure_category`, `diagnostic_summary` | Authenticate, bind, deduplicate/reconcile, durably record, and forward at most one source projection. |
 
 Target-side defense in depth remains mandatory after router activation checks.
 Each adapter independently authenticates and authorizes the admitted caller;
@@ -137,7 +137,7 @@ capability/protocol rules but do not consult activation.
 ## Result receiver and source-projection handoff
 
 The reusable receiver is triggered only by `workflow_call`. `execution_result`
-and `source_issue` are required strings. In the 3.0.0 interface,
+and `source_issue` are required strings. In the V5 interface (introduced in 3.0.0),
 `RESULT_WRITER_PRIVATE_KEY` is the only accepted secret. It is the private key
 for the dedicated `ai-sdlc-result-writer` GitHub App (App ID `5100679`) and
 is used only to mint a fresh installation token scoped to
@@ -145,7 +145,7 @@ is used only to mint a fresh installation token scoped to
 The private key is never passed to the receiver action, source projector, target
 adapter, or AI provider. Immutable v2 receiver bundles retain their historical
 `CODEX_RESULT_TOKEN` interface and are verified as history, not as the enabled
-3.0.0 path.
+V5 path.
 
 The receiver invokes the control-plane-owned
 `actions/codex-result-receiver` composite action from its own immutable release
@@ -155,7 +155,7 @@ An empty or malformed role allowlist denies all results.
 
 The GitHub author observed from the minted installation token must be one of the
 immutable `trusted_result_authors` and must not also be an admission author.
-For 3.0.0 that principal is `ai-sdlc-result-writer[bot]`.
+For V5 that principal is `ai-sdlc-result-writer[bot]`.
 The same release bundle exposes `actions/codex-result-credential-preflight`
 so an implementation target can verify the actual result-writer identity plus
 the exact source write capabilities before invoking a cost-bearing execution
@@ -167,7 +167,7 @@ GitHub App installation credentials and leaves no persistent probe comment.
 The receiver repeats the reversible comment-author authentication before it
 writes receipt or forwarding journal state.
 
-For the 3.0.0 deployment, the source projector's operational
+For the V5 deployment, the source projector's operational
 `PORTFOLIO_RESULT_SENDERS` repository variable must exactly match the
 immutable `trusted_result_authors` set before cost-bearing REAL execution.
 Runtime Preflight reads and compares the normalized value through the audit
@@ -249,12 +249,7 @@ results, and all prohibited-effect counters. The report is committed at the
 immutable adapter ref; its SHA-256 digest and the tag's resolved commit are
 recorded separately in the registry.
 
-The published 2.3.2 registry contains passing evidence for all four current
-adapter profiles. For 2.4.0 publication, the receiver correction requires fresh
-review of the affected consumer path. In particular, `consulting-playbook` must
-publish new immutable adapter evidence after its target workflow consumes the
-2.4.0 receiver. Existing 2.3.2-era evidence is history and cannot prove the new
-receiver binding.
+The historical published 2.3.2 registry contained passing evidence for all four adapter profiles. For 2.4.0 publication, the receiver correction required fresh review of the affected consumer path and new consulting adapter evidence. Existing 2.3.2-era evidence cannot prove a newer receiver binding. The current V5 registered target bindings and actual scheduled compatibility evidence are recorded in [5.0.0](../releases/5.0.0.md).
 
 ## Deployment/governance gates
 
