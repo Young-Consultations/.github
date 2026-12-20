@@ -13,15 +13,15 @@
     "router_action": "actions/codex-router/action.yml",
     "router_workflow": ".github/workflows/codex-router.yml",
     "tag": "ai-sdlc-v5.1.0",
-    "tag_commit_sha": null,
-    "tag_published": false
+    "tag_commit_sha": "cc86d370e9db713f804bac6902fb4597f2f3e592",
+    "tag_published": true
   },
   "credential_role_manifest": {
     "path": "config/codex-credential-roles.json",
     "scope": "portfolio-to-consulting-and-disabled-slugger-readiness",
     "sha256": "36e923a68ada3bfdfbf7c3652d680e20b342281410618fdfce7495c125ad75e6"
   },
-  "release_state": "candidate",
+  "release_state": "published",
   "rollback_policy": {
     "candidate": null,
     "real_resume_authorized": false,
