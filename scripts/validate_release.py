@@ -173,12 +173,13 @@ def v51_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]:
             and (
                 (manifest["tag_published"] is False and control["resolved_commit_sha"] is None
                  and control["reviewed_tree_sha"] is None and control["post_merge_ci_url"] is None
+                 and control.get("reviewed_pr_ci") is None
                  and binding["status"] == "BLOCKED_UNPUBLISHED_CONTROL_PLANE")
                 or
-                (manifest["tag_published"] is True and SHA.fullmatch(control["resolved_commit_sha"]) is not None
-                 and SHA.fullmatch(control["reviewed_tree_sha"]) is not None
-                 and re.fullmatch(r"https://github\.com/Young-Consultations/\.github/actions/runs/[0-9]+",
-                                  control["post_merge_ci_url"]) is not None
+                (manifest["tag_published"] is True and control["resolved_commit_sha"] == "cc86d370e9db713f804bac6902fb4597f2f3e592"
+                 and control["reviewed_tree_sha"] == "2930d536cd301b9fd5d2aa3a5ca506dfa2cf7558"
+                 and control["post_merge_ci_url"] is None
+                 and control.get("reviewed_pr_ci") == {"event":"pull_request","pull_request":134,"head_commit_sha":"4a64b2208679dd501acd6cae6653aa9a3b24edb4","head_tree_sha":"2930d536cd301b9fd5d2aa3a5ca506dfa2cf7558","runs":["https://github.com/Young-Consultations/.github/actions/runs/50652849546","https://github.com/Young-Consultations/.github/actions/runs/50652849555","https://github.com/Young-Consultations/.github/actions/runs/50652849554"]}
                  and binding["status"] == "ATTESTED_PUBLICATION_BLOCKED_ADOPTION")
             )
         )

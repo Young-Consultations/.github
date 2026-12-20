@@ -37,3 +37,25 @@ def test_v5_deny_only_identity_remains_exact(version,tag):
     m["rollback_policy"]=rollback_policy.deny_policy()
     m["tag"]="ai-sdlc-v5.2.0"
     assert rollback_policy.manifest_errors(m)
+
+
+@pytest.mark.parametrize("fault", ["event", "head", "tree", "runs", "post_merge", "merge"])
+def test_published_pr_ci_attestation_denies_tamper(tmp_path, fault):
+    manifest=json.loads((ROOT/"release/release-manifest.json").read_text())
+    if not manifest["tag_published"]:
+        pytest.skip("publication attestation not present at immutable candidate")
+    registry=json.loads((ROOT/"config/codex-repositories.json").read_text())["repositories"]
+    stage=tmp_path/"release/staged-v5.1"
+    shutil.copytree(ROOT/"release/staged-v5.1",stage)
+    path=stage/"binding.json"
+    b=json.loads(path.read_text())
+    control=b["control_plane"]
+    ci=control["reviewed_pr_ci"]
+    if fault=="event": ci["event"]="push"
+    elif fault=="head": ci["head_commit_sha"]="0"*40
+    elif fault=="tree": ci["head_tree_sha"]="0"*40
+    elif fault=="runs": ci["runs"]=ci["runs"][:-1]
+    elif fault=="post_merge": control["post_merge_ci_url"]=ci["runs"][0]
+    elif fault=="merge": control["resolved_commit_sha"]="0"*40
+    path.write_text(json.dumps(b))
+    assert validate_release.v51_binding_errors(tmp_path,registry,manifest)
