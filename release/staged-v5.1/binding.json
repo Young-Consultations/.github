@@ -1,0 +1,39 @@
+{
+  "status": "BLOCKED_UNPUBLISHED_CONTROL_PLANE",
+  "production_readiness_claim": false,
+  "activation_requested": false,
+  "adapters": {
+    "consulting": {
+      "repository": "Young-Consultations/consulting-playbook",
+      "reviewed_tree_sha": "ecc8e33232774ff1b35f270442ee893f0ebd814a",
+      "proposed_tag": "codex-adapter-v5.1.0",
+      "resolved_tag_commit_sha": "aa31cbc346dd473b32f8fce6d7a92162ad7ae616",
+      "reviewed_merge_commit": "aa31cbc346dd473b32f8fce6d7a92162ad7ae616",
+      "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
+      "report_sha256": "a735971c7264f4fa30a35baf09110cea6cb31a80387c17536d1866a50f17e4b1",
+      "pin_sha256": "c786eee1cc0272c2e3d9bc075db318fc525ee91e9e2cfa08753d1a8be708870e",
+      "report_git_blob_sha": "3bfe418e6d295f01bfd69cee21ffca4bfa7f1c92",
+      "pin_git_blob_sha": "dada17eed859aaf3fb5cdb26ff12d0dd37631d02",
+      "conformance_revision": "sha256:94661225b06fdbcaa06451b9d67575959c24a0abbe27acbc56c9bcdddaf16215"
+    },
+    "slugger": {
+      "repository": "Young-Consultations/slugger",
+      "reviewed_tree_sha": "c508de39674d15e65051f724a9d7f18ee7b1d66e",
+      "proposed_tag": "codex-adapter-v5.1.0",
+      "resolved_tag_commit_sha": "24ddbbded873b23b32fdd3066b888f54f0eff1e0",
+      "reviewed_merge_commit": "24ddbbded873b23b32fdd3066b888f54f0eff1e0",
+      "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
+      "report_sha256": "03bfe93b2b5ea069a865a6375f0efcecec801f5efc0087b1b4d168ebea6919f0",
+      "pin_sha256": "2b3c58306c8a31b3910a379c1f0dc4cdb85945b758db2c6d94914471611c1db4",
+      "report_git_blob_sha": "565ded7903fccd28fa65349d4596bdc8649e7b46",
+      "pin_git_blob_sha": "881dff928173c6fefb5e3edc19dd707aef718a65",
+      "conformance_revision": "sha256:23b5381e3c762c529981490868b28ec1cdeb554c0c547896f4f02af17e1ed591"
+    }
+  },
+  "control_plane": {
+    "proposed_tag": "ai-sdlc-v5.1.0",
+    "resolved_commit_sha": null,
+    "reviewed_tree_sha": null,
+    "post_merge_ci_url": null
+  }
+}

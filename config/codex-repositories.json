@@ -35,7 +35,7 @@
       }
     },
     "Young-Consultations/slugger": {
-      "workflow_ref": "Young-Consultations/slugger/.github/workflows/codex-execute.yml@codex-adapter-v2.3.2",
+      "workflow_ref": "Young-Consultations/slugger/.github/workflows/codex-execute.yml@codex-adapter-v5.1.0",
       "allowed_task_types": [
         "automation",
         "bug-fix",
@@ -44,17 +44,17 @@
         "testing"
       ],
       "codex_environment": "slugger-codex-production",
-      "max_parallel_tasks": 2,
+      "max_parallel_tasks": 1,
       "draft_pr_only": true,
       "contract_version": "ai-sdlc-contract/v2",
       "conformance": {
         "fixture_set": "TC-MVP-CI-001",
         "fixture_version": "2.3.0",
         "compatibility_sha": "e27b8a541afbd27b4be5606a19ffa43637ad312a",
-        "adapter_ref": "codex-adapter-v2.3.2",
-        "adapter_commit_sha": "797f239579bf56fbd5d11d98a1a6b5bad36d98a8",
+        "adapter_ref": "codex-adapter-v5.1.0",
+        "adapter_commit_sha": "24ddbbded873b23b32fdd3066b888f54f0eff1e0",
         "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
-        "report_sha256": "8283c78bc9dcea9c2424d0ca250ff6031abecd68495692dd809ee03e06060f3c",
+        "report_sha256": "03bfe93b2b5ea069a865a6375f0efcecec801f5efc0087b1b4d168ebea6919f0",
         "status": "pass",
         "activation_evidence_sufficient": true
       },
@@ -65,11 +65,13 @@
         "requires_fail_closed_reuse": true,
         "requires_create_race_requery": true,
         "terminal_reuse_status": "duplicate-reused",
-        "reusable_admission_releases": []
+        "reusable_admission_releases": [
+          "ai-sdlc-v5.1.0"
+        ]
       }
     },
     "Young-Consultations/consulting-playbook": {
-      "workflow_ref": "Young-Consultations/consulting-playbook/.github/workflows/codex-execute.yml@codex-adapter-v5.0.0",
+      "workflow_ref": "Young-Consultations/consulting-playbook/.github/workflows/codex-execute.yml@codex-adapter-v5.1.0",
       "allowed_task_types": [
         "automation",
         "documentation",
@@ -84,10 +86,10 @@
         "fixture_set": "TC-MVP-CI-001",
         "fixture_version": "2.3.0",
         "compatibility_sha": "e27b8a541afbd27b4be5606a19ffa43637ad312a",
-        "adapter_ref": "codex-adapter-v5.0.0",
-        "adapter_commit_sha": "e4328a6ddde2da6e691b8127b01863b659a5537b",
+        "adapter_ref": "codex-adapter-v5.1.0",
+        "adapter_commit_sha": "aa31cbc346dd473b32f8fce6d7a92162ad7ae616",
         "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
-        "report_sha256": "b4958777139aaae9084943680f72f34a3b107e71a2f80717af3b1e46f16d0ab1",
+        "report_sha256": "a735971c7264f4fa30a35baf09110cea6cb31a80387c17536d1866a50f17e4b1",
         "status": "pass",
         "activation_evidence_sufficient": true
       },
@@ -99,7 +101,7 @@
         "requires_create_race_requery": true,
         "terminal_reuse_status": "duplicate-reused",
         "reusable_admission_releases": [
-          "ai-sdlc-v5.0.0"
+          "ai-sdlc-v5.1.0"
         ]
       }
     },

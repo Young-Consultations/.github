@@ -1,0 +1,39 @@
+import json
+import shutil
+from pathlib import Path
+import pytest
+from scripts import rollback_policy, validate_release
+ROOT=Path(__file__).resolve().parents[1]
+
+def test_current_paired_binding_verifies():
+    manifest=json.loads((ROOT/"release/release-manifest.json").read_text())
+    registry=json.loads((ROOT/"config/codex-repositories.json").read_text())["repositories"]
+    assert validate_release.v51_binding_errors(ROOT, registry, manifest)==[]
+
+@pytest.mark.parametrize("fault", ["report", "pin", "tag", "registry", "activation", "resume", "tree"])
+def test_paired_binding_tamper_denied(tmp_path, fault):
+    stage=tmp_path/"release/staged-v5.1"
+    shutil.copytree(ROOT/"release/staged-v5.1",stage)
+    manifest=json.loads((ROOT/"release/release-manifest.json").read_text())
+    registry=json.loads((ROOT/"config/codex-repositories.json").read_text())["repositories"]
+    path=stage/"binding.json"
+    b=json.loads(path.read_text())
+    if fault=="report": (stage/"evidence/slugger-report.json").write_bytes(b"{}")
+    elif fault=="pin": (stage/"evidence/consulting-pin.json").write_bytes(b"{}")
+    elif fault=="tag": b["adapters"]["consulting"]["proposed_tag"]="codex-adapter-v5.0.0"
+    elif fault=="registry": registry["Young-Consultations/slugger"]["conformance"]["adapter_commit_sha"]="0"*40
+    elif fault=="activation": b["activation_requested"]=True
+    elif fault=="resume": b["adapters"]["slugger"]["resolved_tag_commit_sha"]="0"*40
+    elif fault=="tree": b["adapters"]["slugger"]["reviewed_tree_sha"]="0"*40
+    path.write_text(json.dumps(b))
+    assert validate_release.v51_binding_errors(tmp_path, registry, manifest)
+
+@pytest.mark.parametrize("version,tag", [("5.0.0","ai-sdlc-v5.0.0"),("5.1.0","ai-sdlc-v5.1.0")])
+def test_v5_deny_only_identity_remains_exact(version,tag):
+    m={"release_version":version,"tag":tag,"tag_published":False,"tag_commit_sha":None,"rollback_policy":rollback_policy.deny_policy()}
+    assert rollback_policy.manifest_errors(m)==[]
+    m["rollback_policy"]["real_resume_authorized"]=True
+    assert rollback_policy.manifest_errors(m)
+    m["rollback_policy"]=rollback_policy.deny_policy()
+    m["tag"]="ai-sdlc-v5.2.0"
+    assert rollback_policy.manifest_errors(m)

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 
 import pytest
@@ -18,6 +19,10 @@ OVERLAY = STAGE / "overlay"
 
 def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def prior(path):
+    return json.loads(subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT, text=True))
 
 
 def digest(path):
@@ -64,7 +69,7 @@ def test_attested_binding_does_not_authorize_adoption():
 
 
 def test_overlay_preserves_disabled_targets_and_protected_roles():
-    active = load(ROOT / "config/codex-repositories.json")
+    active = prior("config/codex-repositories.json")
     staged = load(OVERLAY / "config/codex-repositories.json")
     assert set(active["repositories"]) == set(staged["repositories"])
     for repo in active["repositories"]:
@@ -105,8 +110,8 @@ def test_structural_overlay_in_temporary_checkout_only():
         assert "publishable release must declare tag_published true" in validate_release.validate(root, require_publishable=True)
         with patch.object(generate_current_runtime, "ROOT", root):
             assert generate_current_runtime.render() == (root / "release/current-runtime.json").read_text(encoding="utf-8")
-    assert load(ROOT / "release/release-manifest.json")["tag"] == "ai-sdlc-v5.0.0"
-    assert load(ROOT / "release/release-manifest.json")["tag_published"] is True
+    assert prior("release/release-manifest.json")["tag"] == "ai-sdlc-v5.0.0"
+    assert prior("release/release-manifest.json")["tag_published"] is True
 
 @pytest.fixture
 def staged_root(tmp_path):
@@ -237,7 +242,7 @@ def test_rollback_recovery_request_denies_without_external_calls(staged_root, ca
 def test_candidate_ready_rejects_tampered_adapter_binding(tmp_path, fault):
     stage = tmp_path / "release/staged-v5"
     shutil.copytree(STAGE, stage)
-    registry = load(ROOT / "config/codex-repositories.json")["repositories"]
+    registry = prior("config/codex-repositories.json")["repositories"]
     binding_path = stage / "binding.json"
     binding = load(binding_path)
     assert validate_release.v5_adapter_binding_errors(tmp_path, registry) == []
@@ -264,7 +269,7 @@ def test_published_control_binding_rejects_tampering(tmp_path, fault):
     stage.mkdir(parents=True)
     path = stage / "binding.json"
     binding = load(STAGE / "binding.json")
-    manifest = load(ROOT / "release/release-manifest.json")
+    manifest = prior("release/release-manifest.json")
     write_json(path, binding)
     assert validate_release.v5_control_binding_errors(tmp_path, manifest) == []
     if fault == "missing":

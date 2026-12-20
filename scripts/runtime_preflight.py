@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import hashlib
 import json
 import os
 import re
@@ -26,6 +27,34 @@ def load(relative: str) -> dict[str, Any]:
     if relative in {"release/release-manifest.json", "release/current-runtime.json"}:
         return rollback_policy.strict_json(raw)
     return json.loads(raw)
+
+
+def activation_errors(
+    raw: bytes, runtime: dict[str, Any], expected: frozenset[str]
+) -> list[str]:
+    """Compare the exact review scope to the source and generated runtime."""
+    try:
+        doc = rollback_policy.strict_json(raw.decode("utf-8"))
+    except ValueError:
+        return ["activation: invalid or duplicate JSON"]
+    if not isinstance(doc, dict) or type(doc.get("activation_format_version")) is not int or doc["activation_format_version"] != 1:
+        return ["activation: unsupported format"]
+    flags = doc.get("targets")
+    if not isinstance(flags, dict) or any(type(flag) is not bool for flag in flags.values()):
+        return ["activation: target flags must be boolean"]
+    enabled = sorted(name for name, flag in flags.items() if flag)
+    if frozenset(enabled) != expected:
+        return ["activation: enabled targets differ from reviewed expectation"]
+    summary = runtime.get("activation")
+    if not isinstance(summary, dict) or summary.get("sha256") != hashlib.sha256(raw).hexdigest() or summary.get("enabled_targets") != enabled:
+        return ["activation: runtime digest or enabled list differs"]
+    rows = runtime.get("targets")
+    if not isinstance(rows, dict) or rows.keys() != flags.keys() or any(
+        not isinstance(rows[name], dict) or rows[name].get("enabled") is not flag
+        for name, flag in flags.items()
+    ):
+        return ["activation: runtime target flags differ"]
+    return []
 
 
 def safe_failure(exc: Exception) -> str:
@@ -414,9 +443,14 @@ def main() -> int:
     failures: list[str] = []
     checks: list[dict[str, str]] = []
 
-    enabled = runtime["activation"]["enabled_targets"]
-    if enabled != ["Young-Consultations/consulting-playbook"]:
-        failures.append(f"activation: expected only consulting-playbook, got {enabled}")
+    try:
+        failures.extend(activation_errors(
+            (ROOT / "config/codex-activation.json").read_bytes(),
+            runtime,
+            frozenset({"Young-Consultations/consulting-playbook"}),
+        ))
+    except OSError:
+        failures.append("activation: source unavailable")
     checks.append({"boundary": "activation", "status": "PASS" if not failures else "FAIL"})
     if runtime["release_state"] != "published" and not args.candidate:
         failures.append(

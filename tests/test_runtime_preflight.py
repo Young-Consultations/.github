@@ -36,16 +36,25 @@ def test_current_runtime_record_is_generated_from_authoritative_state():
     path = Path("release/current-runtime.json")
     assert path.read_text(encoding="utf-8") == generate_current_runtime.render()
     value = json.loads(path.read_text(encoding="utf-8"))
-    assert value["release_state"] == "published"
-    assert value["control_plane"]["tag"] == "ai-sdlc-v5.0.0"
-    assert value["control_plane"]["tag_published"] is True
-    assert value["control_plane"]["tag_commit_sha"] == "3cce887fc393fa80ed8f79308ca9b9c7241ce622"
+    manifest = json.loads(Path("release/release-manifest.json").read_text())
+    assert value["release_state"] == ("published" if manifest["tag_published"] else "candidate")
+    assert value["control_plane"]["tag"] == "ai-sdlc-v5.1.0"
+    assert value["control_plane"]["tag_published"] is manifest["tag_published"]
+    assert value["control_plane"]["tag_commit_sha"] == manifest["tag_commit_sha"]
     assert value["activation"]["enabled_targets"] == [
         "Young-Consultations/consulting-playbook"
     ]
 
 
 def test_published_attestation_passes_offline_and_rejects_candidate_bypass():
+    manifest = json.loads(Path("release/release-manifest.json").read_text())
+    if not manifest["tag_published"]:
+        for args, code in ((["--offline", "--candidate"], 0), (["--offline"], 1)):
+            result = subprocess.run(["python3", "scripts/runtime_preflight.py", *args],
+                                    check=False, text=True, capture_output=True)
+            assert result.returncode == code, result.stdout + result.stderr
+            assert json.loads(result.stdout)["rollback_policy"]["real_resume_authorized"] is False
+        return
     for args, code, status, publication in [
         (["--offline"], 0, "PASS", "PASS"),
         (["--offline", "--candidate"], 1, "FAIL", "PASS"),
@@ -165,7 +174,7 @@ def test_published_runtime_does_not_use_candidate_bypass(monkeypatch, capsys):
     assert any("cannot use candidate mode" in x for x in report["failures"])
 
 
-def test_credential_roles_cover_only_the_enabled_runtime_path():
+def test_credential_roles_cover_enabled_and_reviewed_disabled_target():
     roles = json.loads(
         Path("config/codex-credential-roles.json").read_text(encoding="utf-8")
     )["repositories"]
@@ -173,6 +182,7 @@ def test_credential_roles_cover_only_the_enabled_runtime_path():
         "Young-Consultations/.github",
         "Young-Consultations/portfolio-tasks",
         "Young-Consultations/consulting-playbook",
+        "Young-Consultations/slugger",
     }
     assert "CODEX_ROUTER_TOKEN" in roles["Young-Consultations/portfolio-tasks"]["secrets"]
     assert "PORTFOLIO_APPROVERS" in roles["Young-Consultations/portfolio-tasks"]["variables"]
@@ -183,7 +193,7 @@ def test_credential_roles_cover_only_the_enabled_runtime_path():
     assert "OPENAI_API_KEY" in (
         consulting["environments"]["consulting-playbook-codex"]["secrets"]
     )
-    assert "Young-Consultations/slugger" not in roles
+    assert roles["Young-Consultations/slugger"]["environments"]["slugger-codex-production"] == consulting["environments"]["consulting-playbook-codex"]
 
 
 def test_workflow_separates_release_and_audit_credential_roles():
@@ -656,3 +666,38 @@ def test_v5_attestation_still_denies_deployed_preflight_with_v4_source(monkeypat
     assert report["status"] == "FAIL"
     assert any(error.startswith("source-pin:") for error in report["failures"])
     assert report["rollback_policy"]["real_resume_authorized"] is False
+
+
+@pytest.mark.parametrize("fault", [
+    None, "integer", "duplicate-key", "extra-enabled", "missing-enabled",
+    "digest", "repeated-enabled", "row-flag", "missing-row",
+])
+def test_reviewed_two_target_acceptance(fault):
+    import hashlib
+
+    consulting = "Young-Consultations/consulting-playbook"
+    slugger = "Young-Consultations/slugger"
+    flags = {consulting: True, slugger: True}
+    if fault == "integer":
+        flags[slugger] = 1
+    elif fault == "extra-enabled":
+        flags["Young-Consultations/portfolio-tasks"] = True
+    elif fault == "missing-enabled":
+        flags[slugger] = False
+    enabled = sorted(name for name, flag in flags.items() if flag)
+    raw = json.dumps({"activation_format_version": 1, "targets": flags}).encode()
+    if fault == "duplicate-key":
+        raw = raw.replace(b'"targets": {', b'"targets": {"Young-Consultations/slugger": false, ', 1)
+    summary = {"sha256": hashlib.sha256(raw).hexdigest(), "enabled_targets": enabled}
+    rows = {name: {"enabled": flag} for name, flag in flags.items()}
+    if fault == "digest":
+        summary["sha256"] = "0" * 64
+    elif fault == "repeated-enabled":
+        summary["enabled_targets"] = enabled + [slugger]
+    elif fault == "row-flag":
+        rows[slugger]["enabled"] = 1
+    elif fault == "missing-row":
+        del rows[slugger]
+    assert bool(runtime_preflight.activation_errors(
+        raw, {"activation": summary, "targets": rows}, frozenset({consulting, slugger})
+    )) == (fault is not None)

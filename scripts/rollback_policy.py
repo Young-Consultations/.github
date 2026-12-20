@@ -59,7 +59,7 @@ def manifest_errors(manifest: Any) -> list[str]:
         return ["rollback: invalid manifest"]
     if legacy_manifest(manifest):
         return []
-    if manifest.get("release_version") != "5.0.0" or manifest.get("tag") != "ai-sdlc-v5.0.0":
+    if (manifest.get("release_version"), manifest.get("tag")) not in {("5.0.0", "ai-sdlc-v5.0.0"), ("5.1.0", "ai-sdlc-v5.1.0")}:
         return ["rollback: unsupported release identity (only attested v4 and v5 supported)"]
     published = manifest.get("tag_published")
     sha = manifest.get("tag_commit_sha")

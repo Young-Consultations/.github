@@ -583,10 +583,10 @@ def _journal_comment(comment_id, binding, author="router-app[bot]"):
     }
 
 
-@pytest.mark.parametrize("historical_compatibility", [True, False])
-def test_dispatch_predecessor_reuse_requires_explicit_release_policy(monkeypatch, historical_compatibility):
+@pytest.mark.parametrize(("historical_compatibility", "predecessor_release"), [(True, "ai-sdlc-v3.0.1"), (False, "ai-sdlc-v3.0.1"), (False, "ai-sdlc-v5.0.0")])
+def test_dispatch_predecessor_reuse_requires_explicit_release_policy(monkeypatch, historical_compatibility, predecessor_release):
     repository = "Young-Consultations/consulting-playbook"
-    release = "ai-sdlc-v3.0.3" if historical_compatibility else "ai-sdlc-v5.0.0"
+    release = "ai-sdlc-v3.0.3" if historical_compatibility else "ai-sdlc-v5.1.0"
     monkeypatch.setenv("CONTROL_PLANE_RELEASE", release)
     original = codex_router.routing_configuration
 
@@ -600,7 +600,7 @@ def test_dispatch_predecessor_reuse_requires_explicit_release_policy(monkeypatch
     execution = execution_for(repository, "documentation")
     registry = json.loads(Path("config/codex-repositories.json").read_text())
     workflow_ref = registry["repositories"][repository]["workflow_ref"]
-    prior = _binding_for(execution, "ai-sdlc-v3.0.1")
+    prior = _binding_for(execution, predecessor_release)
     posted_binding = _posted_binding(execution, release=release)
     api_calls = []
     workflow_calls = []
@@ -639,7 +639,7 @@ def test_dispatch_predecessor_reuse_requires_explicit_release_policy(monkeypatch
         assert len(workflow_calls) == 1
         assert workflow_calls[0][:4] == ["gh", "workflow", "run", "codex-execute.yml"]
     else:
-        assert registry["repositories"][repository]["idempotency"]["reusable_admission_releases"] == ["ai-sdlc-v5.0.0"]
+        assert registry["repositories"][repository]["idempotency"]["reusable_admission_releases"] == ["ai-sdlc-v5.1.0"]
         with pytest.raises(SystemExit):
             codex_router.dispatch()
         assert workflow_calls == []
