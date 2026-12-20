@@ -13,12 +13,17 @@ def test_current_published_release_is_structurally_coherent():
 
 def test_attestation_passes_publication_and_rejects_candidate_gate():
     assert validate_release.validate() == []
-    assert validate_release.validate(require_publishable=True) == []
-    assert "candidate readiness requires an unpublished release without a tag commit" in validate_release.validate(require_candidate_ready=True)
+    published = json.loads((ROOT / "release/release-manifest.json").read_text())["tag_published"]
+    if published:
+        assert validate_release.validate(require_publishable=True) == []
+        assert "candidate readiness requires an unpublished release without a tag commit" in validate_release.validate(require_candidate_ready=True)
+    else:
+        assert validate_release.validate(require_candidate_ready=True) == []
+        assert "publishable release must declare tag_published true" in validate_release.validate(require_publishable=True)
 
 
-def test_published_tag_is_exact_reviewed_candidate_and_remains_unmodified():
-    manifest = json.loads((ROOT / "release/release-manifest.json").read_text())
+def test_historical_v5_tag_is_exact_reviewed_candidate_and_remains_unmodified():
+    manifest = json.loads(subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:release/release-manifest.json"], cwd=ROOT, text=True))
     binding = json.loads((ROOT / "release/staged-v5/binding.json").read_text())
     sha = subprocess.check_output(["git", "rev-parse", "refs/tags/ai-sdlc-v5.0.0^{commit}"], cwd=ROOT, text=True).strip()
     tree = subprocess.check_output(["git", "rev-parse", "refs/tags/ai-sdlc-v5.0.0^{tree}"], cwd=ROOT, text=True).strip()
@@ -31,7 +36,7 @@ def test_published_tag_is_exact_reviewed_candidate_and_remains_unmodified():
     assert {**frozen, "tag_published": True, "tag_commit_sha": sha} == manifest
     for path in ("config/codex-activation.json", "config/codex-repositories.json",
                  "config/codex-credential-roles.json", "config/codex-result-receiver-compatibility.json"):
-        assert subprocess.check_output(["git", "show", f"{sha}:{path}"], cwd=ROOT) == (ROOT / path).read_bytes()
+        assert subprocess.check_output(["git", "show", f"{sha}:{path}"], cwd=ROOT) == subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT)
 
 
 def test_published_release_requires_trusted_journal_authors(monkeypatch):
@@ -52,9 +57,11 @@ def test_published_release_requires_trusted_journal_authors(monkeypatch):
 def test_mvp_fixture_targets_match_attested_published_manifest():
     manifest = json.loads((ROOT / "release/release-manifest.json").read_text(encoding="utf-8"))
     fixture = json.loads((ROOT / "tests/fixtures/mvp-v2/manifest.json").read_text(encoding="utf-8"))
-    assert manifest["release_version"] == "5.0.0"
-    assert manifest["tag_published"] is True
-    assert manifest["tag_commit_sha"] == "3cce887fc393fa80ed8f79308ca9b9c7241ce622"
+    assert manifest["release_version"] == "5.1.0"
+    if manifest["tag_published"]:
+        assert len(manifest["tag_commit_sha"]) == 40
+    else:
+        assert manifest["tag_commit_sha"] is None
     assert "immutable_reference" not in fixture
     assert "immutable_reference" not in manifest
     assert sorted(fixture["targets"]) == manifest["supported_targets"]
