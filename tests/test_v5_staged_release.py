@@ -21,8 +21,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def prior_bytes(path):
+    return subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT)
+
+
 def prior(path):
-    return json.loads(subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT, text=True))
+    return json.loads(prior_bytes(path))
 
 
 def digest(path):
@@ -76,7 +80,7 @@ def test_overlay_preserves_disabled_targets_and_protected_roles():
         if repo != TARGET:
             assert staged["repositories"][repo] == active["repositories"][repo]
     assert not (OVERLAY / "config/codex-activation.json").exists()
-    enabled = load(ROOT / "config/codex-activation.json")["targets"]
+    enabled = prior("config/codex-activation.json")["targets"]
     assert [repo for repo, value in enabled.items() if value] == [TARGET]
     assert staged["repositories"][TARGET]["idempotency"]["reusable_admission_releases"] == ["ai-sdlc-v5.0.0"]
     compat = load(OVERLAY / "config/codex-result-receiver-compatibility.json")
@@ -97,6 +101,8 @@ def test_structural_overlay_in_temporary_checkout_only():
         root = Path(td)
         for path in (".github/workflows", "config", "contracts", "actions", "tests/fixtures/mvp-v2"):
             shutil.copytree(ROOT / path, root / path)
+        # Historical V5.0 overlay must use its exact, single-target activation bytes.
+        (root / "config/codex-activation.json").write_bytes(prior_bytes("config/codex-activation.json"))
         for path in ("README.md", "pyproject.toml", "release/release-manifest.json", "release/current-runtime.json"):
             dest = root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -117,6 +123,7 @@ def test_structural_overlay_in_temporary_checkout_only():
 def staged_root(tmp_path):
     for path in (".github/workflows", "config", "contracts", "actions", "tests/fixtures/mvp-v2"):
         shutil.copytree(ROOT / path, tmp_path / path)
+    (tmp_path / "config/codex-activation.json").write_bytes(prior_bytes("config/codex-activation.json"))
     shutil.copyfile(ROOT / "README.md", tmp_path / "README.md")
     for src in OVERLAY.rglob("*"):
         if src.is_file():
