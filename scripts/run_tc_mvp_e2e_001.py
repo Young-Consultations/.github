@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts import codex_router
+from scripts import codex_router, rollback_policy
 from scripts.codex_result_receiver import ADMISSION, JournalComment, ReceiverError, marker, receive
 from scripts.validate_release import validate as validate_release
 
@@ -135,10 +135,20 @@ def _real_release_errors() -> list[str]:
 
 
 def _activation_errors() -> list[str]:
-    activation = _load(ACTIVATION).get("targets", {})
-    enabled = sorted(name for name, value in activation.items() if value is True)
-    return [] if enabled == [REAL_TARGET] else [
-        f"expected sole enabled target {REAL_TARGET}, got {enabled}"
+    expected = {REAL_TARGET, "Young-Consultations/slugger"}
+    try:
+        doc = rollback_policy.strict_json(ACTIVATION.read_text(encoding="utf-8"))
+        registry = _load(REGISTRY)["repositories"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return ["activation: unavailable or invalid configuration"]
+    if not isinstance(doc, dict) or type(doc.get("activation_format_version")) is not int or doc["activation_format_version"] != 1:
+        return ["activation: unsupported format"]
+    activation = doc.get("targets")
+    if not isinstance(activation, dict) or set(activation) != set(registry) or any(type(flag) is not bool for flag in activation.values()):
+        return ["activation: target flags must match registry and be boolean"]
+    enabled = {name for name, value in activation.items() if value}
+    return [] if enabled == expected else [
+        "activation: enabled targets differ from reviewed two-target scope"
     ]
 
 

@@ -218,3 +218,30 @@ def test_real_preflight_rejects_stale_control_plane_evidence(tmp_path: Path) -> 
         "SIM evidence does not match the attested immutable control plane/REAL target/adapter"
         in e2e.run_real_preflight(report, target_root)
     )
+
+
+@pytest.mark.parametrize("fault", [None, "missing", "extra", "nonboolean", "duplicate", "unknown"])
+def test_exact_two_target_activation_scope(tmp_path, monkeypatch, fault):
+    slugger = "Young-Consultations/slugger"
+    flags = {
+        "Young-Consultations/.github": False,
+        e2e.REAL_TARGET: True,
+        "Young-Consultations/portfolio-tasks": False,
+        slugger: True,
+    }
+    if fault == "missing":
+        flags.pop(slugger)
+    elif fault == "extra":
+        flags["Young-Consultations/portfolio-tasks"] = True
+    elif fault == "nonboolean":
+        flags[slugger] = 1
+    elif fault == "unknown":
+        flags["Young-Consultations/not-registered"] = False
+    raw = json.dumps({"activation_format_version": 1, "targets": flags})
+    if fault == "duplicate":
+        raw = raw.replace('"Young-Consultations/slugger": true',
+                          '"Young-Consultations/slugger": true, "Young-Consultations/slugger": true')
+    path = tmp_path / "activation.json"
+    path.write_text(raw, encoding="utf-8")
+    monkeypatch.setattr(e2e, "ACTIVATION", path)
+    assert bool(e2e._activation_errors()) is (fault is not None)

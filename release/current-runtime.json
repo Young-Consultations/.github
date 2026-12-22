@@ -1,9 +1,10 @@
 {
   "activation": {
     "enabled_targets": [
-      "Young-Consultations/consulting-playbook"
+      "Young-Consultations/consulting-playbook",
+      "Young-Consultations/slugger"
     ],
-    "sha256": "d1ade8bf193022e72a35738f5baf61528d98441bee28285c5e65a4c7e1dbd9aa",
+    "sha256": "eb70575073ff2b0e97186261b5f6c2a1a445801da4967f29f431da5be471a048",
     "source": "Young-Consultations/.github@main:config/codex-activation.json"
   },
   "control_plane": {
@@ -18,8 +19,8 @@
   },
   "credential_role_manifest": {
     "path": "config/codex-credential-roles.json",
-    "scope": "portfolio-to-consulting-and-disabled-slugger-readiness",
-    "sha256": "36e923a68ada3bfdfbf7c3652d680e20b342281410618fdfce7495c125ad75e6"
+    "scope": "portfolio-to-consulting-and-slugger",
+    "sha256": "345d5feeb6b2a4a0fddade8908d6154b5f1ca3f378e047c69d968a6e6fea72e5"
   },
   "release_state": "published",
   "rollback_policy": {
@@ -50,7 +51,7 @@
     "Young-Consultations/slugger": {
       "contract_version": "ai-sdlc-contract/v2",
       "draft_pr_only": true,
-      "enabled": false,
+      "enabled": true,
       "workflow_ref": "Young-Consultations/slugger/.github/workflows/codex-execute.yml@codex-adapter-v5.1.0"
     }
   }

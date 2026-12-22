@@ -447,7 +447,7 @@ def main() -> int:
         failures.extend(activation_errors(
             (ROOT / "config/codex-activation.json").read_bytes(),
             runtime,
-            frozenset({"Young-Consultations/consulting-playbook"}),
+            frozenset({"Young-Consultations/consulting-playbook", "Young-Consultations/slugger"}),
         ))
     except OSError:
         failures.append("activation: source unavailable")
