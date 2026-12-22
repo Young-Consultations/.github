@@ -42,7 +42,8 @@ def test_current_runtime_record_is_generated_from_authoritative_state():
     assert value["control_plane"]["tag_published"] is manifest["tag_published"]
     assert value["control_plane"]["tag_commit_sha"] == manifest["tag_commit_sha"]
     assert value["activation"]["enabled_targets"] == [
-        "Young-Consultations/consulting-playbook"
+        "Young-Consultations/consulting-playbook",
+        "Young-Consultations/slugger",
     ]
 
 

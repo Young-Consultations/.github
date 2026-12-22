@@ -34,11 +34,11 @@ def test_registry_json_syntax_and_required_fields():
         "Young-Consultations/.github": False,
         "Young-Consultations/consulting-playbook": True,
         "Young-Consultations/portfolio-tasks": False,
-        "Young-Consultations/slugger": False,
+        "Young-Consultations/slugger": True,
     }
     assert {
         name for name, enabled in activation["targets"].items() if enabled
-    } == {"Young-Consultations/consulting-playbook"}
+    } == {"Young-Consultations/consulting-playbook", "Young-Consultations/slugger"}
     expected_adapter_refs = {
         "Young-Consultations/.github": "codex-adapter-v2.3.1",
         "Young-Consultations/consulting-playbook": "codex-adapter-v5.1.0",

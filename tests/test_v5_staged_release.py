@@ -21,8 +21,12 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def prior_bytes(path):
+    return subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT)
+
+
 def prior(path):
-    return json.loads(subprocess.check_output(["git", "show", "8f76240caf48c4e4a0c38abd1e6bb23d2500bba6:" + path], cwd=ROOT, text=True))
+    return json.loads(prior_bytes(path))
 
 
 def digest(path):
@@ -76,7 +80,7 @@ def test_overlay_preserves_disabled_targets_and_protected_roles():
         if repo != TARGET:
             assert staged["repositories"][repo] == active["repositories"][repo]
     assert not (OVERLAY / "config/codex-activation.json").exists()
-    enabled = load(ROOT / "config/codex-activation.json")["targets"]
+    enabled = prior("config/codex-activation.json")["targets"]
     assert [repo for repo, value in enabled.items() if value] == [TARGET]
     assert staged["repositories"][TARGET]["idempotency"]["reusable_admission_releases"] == ["ai-sdlc-v5.0.0"]
     compat = load(OVERLAY / "config/codex-result-receiver-compatibility.json")
@@ -97,6 +101,8 @@ def test_structural_overlay_in_temporary_checkout_only():
         root = Path(td)
         for path in (".github/workflows", "config", "contracts", "actions", "tests/fixtures/mvp-v2"):
             shutil.copytree(ROOT / path, root / path)
+        # Historical V5.0 overlay must use its exact, single-target activation bytes.
+        (root / "config/codex-activation.json").write_bytes(prior_bytes("config/codex-activation.json"))
         for path in ("README.md", "pyproject.toml", "release/release-manifest.json", "release/current-runtime.json"):
             dest = root / path
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -117,6 +123,7 @@ def test_structural_overlay_in_temporary_checkout_only():
 def staged_root(tmp_path):
     for path in (".github/workflows", "config", "contracts", "actions", "tests/fixtures/mvp-v2"):
         shutil.copytree(ROOT / path, tmp_path / path)
+    (tmp_path / "config/codex-activation.json").write_bytes(prior_bytes("config/codex-activation.json"))
     shutil.copyfile(ROOT / "README.md", tmp_path / "README.md")
     for src in OVERLAY.rglob("*"):
         if src.is_file():
@@ -203,13 +210,19 @@ def test_legacy_v4_exception_is_exact_and_not_resume_authority():
     assert rollback_policy.recovery_denial()["rollback_policy"]["real_resume_authorized"] is False
 
 
-def test_candidate_preflight_reports_unavailable_without_failing_healthy_offline_checks(staged_root, monkeypatch, capsys):
+def test_historical_candidate_remains_coherent_but_current_preflight_denies_old_scope(staged_root, monkeypatch, capsys):
+    # Verify frozen V5.0 activation against the exact historical scope, not against today's deployment.
+    raw = (staged_root / "config/codex-activation.json").read_bytes()
+    runtime = load(staged_root / "release/current-runtime.json")
+    assert runtime_preflight.activation_errors(raw, runtime, frozenset({TARGET})) == []
+    # Current V5.1 admission must reject the historical single-target scope before any external call.
     monkeypatch.setattr(runtime_preflight, "ROOT", staged_root)
     monkeypatch.setattr("sys.argv", ["runtime_preflight.py", "--offline", "--candidate"])
     with patch.object(runtime_preflight.subprocess, "run", side_effect=AssertionError("external call")):
-        assert runtime_preflight.main() == 0
+        assert runtime_preflight.main() == 1
     report = json.loads(capsys.readouterr().out)
-    assert report["status"] == "PASS"
+    assert report["status"] == "FAIL"
+    assert report["failures"] == ["activation: enabled targets differ from reviewed expectation"]
     assert report["rollback_policy"] == rollback_policy.deny_policy()
     assert "hold new implementation dispatch" in report["rollback_next_action"]
 
