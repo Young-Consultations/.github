@@ -210,13 +210,19 @@ def test_legacy_v4_exception_is_exact_and_not_resume_authority():
     assert rollback_policy.recovery_denial()["rollback_policy"]["real_resume_authorized"] is False
 
 
-def test_candidate_preflight_reports_unavailable_without_failing_healthy_offline_checks(staged_root, monkeypatch, capsys):
+def test_historical_candidate_remains_coherent_but_current_preflight_denies_old_scope(staged_root, monkeypatch, capsys):
+    # Verify frozen V5.0 activation against the exact historical scope, not against today's deployment.
+    raw = (staged_root / "config/codex-activation.json").read_bytes()
+    runtime = load(staged_root / "release/current-runtime.json")
+    assert runtime_preflight.activation_errors(raw, runtime, frozenset({TARGET})) == []
+    # Current V5.1 admission must reject the historical single-target scope before any external call.
     monkeypatch.setattr(runtime_preflight, "ROOT", staged_root)
     monkeypatch.setattr("sys.argv", ["runtime_preflight.py", "--offline", "--candidate"])
     with patch.object(runtime_preflight.subprocess, "run", side_effect=AssertionError("external call")):
-        assert runtime_preflight.main() == 0
+        assert runtime_preflight.main() == 1
     report = json.loads(capsys.readouterr().out)
-    assert report["status"] == "PASS"
+    assert report["status"] == "FAIL"
+    assert report["failures"] == ["activation: enabled targets differ from reviewed expectation"]
     assert report["rollback_policy"] == rollback_policy.deny_policy()
     assert "hold new implementation dispatch" in report["rollback_next_action"]
 
