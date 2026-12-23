@@ -1,5 +1,5 @@
 {
-  "status": "BLOCKED_UNPUBLISHED_CONTROL_PLANE",
+  "status": "ATTESTED_PUBLICATION_BLOCKED_ADOPTION",
   "production_readiness_claim": false,
   "activation_requested": false,
   "adapters": {
@@ -32,9 +32,19 @@
   },
   "control_plane": {
     "proposed_tag": "ai-sdlc-v5.1.2",
-    "resolved_commit_sha": null,
-    "reviewed_tree_sha": null,
-    "post_merge_ci_url": null,
-    "reviewed_pr_ci": null
+    "resolved_commit_sha": "218229b9c330af45d4bfe27764d2fe8d624d8f0b",
+    "reviewed_tree_sha": "2b9273adf737d2bf6fac6870347085ac6191b055",
+    "post_merge_ci_url": "https://github.com/Young-Consultations/.github/actions/runs/51430840363",
+    "reviewed_pr_ci": {
+      "event": "pull_request",
+      "pull_request": 139,
+      "head_commit_sha": "8c0d8eeef79174df0c483754f8c6002a14d7b3f0",
+      "head_tree_sha": "2b9273adf737d2bf6fac6870347085ac6191b055",
+      "runs": [
+        "https://github.com/Young-Consultations/.github/actions/runs/51429564816",
+        "https://github.com/Young-Consultations/.github/actions/runs/51429564568",
+        "https://github.com/Young-Consultations/.github/actions/runs/51429564733"
+      ]
+    }
   }
 }

@@ -1,8 +1,8 @@
 {
   "release_version": "5.1.2",
   "tag": "ai-sdlc-v5.1.2",
-  "tag_published": false,
-  "tag_commit_sha": null,
+  "tag_published": true,
+  "tag_commit_sha": "218229b9c330af45d4bfe27764d2fe8d624d8f0b",
   "contract_package_version": "5.1.2",
   "contract_payload_version": "ai-sdlc-contract/v2",
   "schema_version": "ai-sdlc-contract/v2",

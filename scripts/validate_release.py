@@ -323,6 +323,22 @@ def v512_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]
                  and control["reviewed_tree_sha"] is None and control["post_merge_ci_url"] is None
                  and control.get("reviewed_pr_ci") is None
                  and binding["status"] == "BLOCKED_UNPUBLISHED_CONTROL_PLANE")
+                or
+                (manifest["tag_published"] is True and control["resolved_commit_sha"] == "218229b9c330af45d4bfe27764d2fe8d624d8f0b"
+                 and control["reviewed_tree_sha"] == "2b9273adf737d2bf6fac6870347085ac6191b055"
+                 and control["post_merge_ci_url"] == "https://github.com/Young-Consultations/.github/actions/runs/51430840363"
+                 and control.get("reviewed_pr_ci") == {
+                     "event": "pull_request",
+                     "pull_request": 139,
+                     "head_commit_sha": "8c0d8eeef79174df0c483754f8c6002a14d7b3f0",
+                     "head_tree_sha": "2b9273adf737d2bf6fac6870347085ac6191b055",
+                     "runs": [
+                         "https://github.com/Young-Consultations/.github/actions/runs/51429564816",
+                         "https://github.com/Young-Consultations/.github/actions/runs/51429564568",
+                         "https://github.com/Young-Consultations/.github/actions/runs/51429564733",
+                     ],
+                 }
+                 and binding["status"] == "ATTESTED_PUBLICATION_BLOCKED_ADOPTION")
             )
         )
         for label, (repository, tree, report_digest, pin_digest, adapter_sha) in expected.items():
