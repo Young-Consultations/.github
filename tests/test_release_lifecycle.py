@@ -57,7 +57,7 @@ def test_published_release_requires_trusted_journal_authors(monkeypatch):
 def test_mvp_fixture_targets_match_attested_published_manifest():
     manifest = json.loads((ROOT / "release/release-manifest.json").read_text(encoding="utf-8"))
     fixture = json.loads((ROOT / "tests/fixtures/mvp-v2/manifest.json").read_text(encoding="utf-8"))
-    assert manifest["release_version"] == "5.1.1"
+    assert manifest["release_version"] == "5.1.2"
     if manifest["tag_published"]:
         assert len(manifest["tag_commit_sha"]) == 40
     else:

@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   route:
-    uses: Young-Consultations/.github/.github/workflows/codex-router.yml@ai-sdlc-v5.1.1
+    uses: Young-Consultations/.github/.github/workflows/codex-router.yml@ai-sdlc-v5.1.2
     permissions:
       contents: read
       actions: read

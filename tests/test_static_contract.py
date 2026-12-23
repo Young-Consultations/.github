@@ -41,9 +41,9 @@ def test_registry_json_syntax_and_required_fields():
     } == {"Young-Consultations/consulting-playbook", "Young-Consultations/slugger"}
     expected_adapter_refs = {
         "Young-Consultations/.github": "codex-adapter-v2.3.1",
-        "Young-Consultations/consulting-playbook": "codex-adapter-v5.1.1",
+        "Young-Consultations/consulting-playbook": "codex-adapter-v5.1.2",
         "Young-Consultations/portfolio-tasks": "codex-adapter-v2.3.2",
-        "Young-Consultations/slugger": "codex-adapter-v5.1.1",
+        "Young-Consultations/slugger": "codex-adapter-v5.1.2",
     }
     for name, entry in repos.items():
         assert "enabled" not in entry, name
@@ -64,7 +64,7 @@ def test_enabled_consulting_target_declares_cross_release_admission_reuse():
     data = json.loads(Path("config/codex-repositories.json").read_text())
     policy = data["repositories"]["Young-Consultations/consulting-playbook"]["idempotency"]
     assert policy["reusable_admission_releases"] == [
-        "ai-sdlc-v5.1.1",
+        "ai-sdlc-v5.1.2",
     ]
 
 
