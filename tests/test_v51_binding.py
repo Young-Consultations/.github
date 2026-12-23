@@ -89,9 +89,9 @@ def test_v512_published_tag_is_exact_reviewed_candidate_and_controls_remain_froz
     tag = "ai-sdlc-v5.1.2"
     sha = subprocess.check_output(["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"], cwd=ROOT, text=True).strip()
     tree = subprocess.check_output(["git", "rev-parse", f"refs/tags/{tag}^{{tree}}"], cwd=ROOT, text=True).strip()
-    assert sha == manifest["tag_commit_sha"]
+    assert sha == manifest["tag_commit_sha"] == "218229b9c330af45d4bfe27764d2fe8d624d8f0b"
     binding = json.loads((ROOT/"release/staged-v5.1.2/binding.json").read_text())
-    assert tree == binding["control_plane"]["reviewed_tree_sha"]
+    assert tree == binding["control_plane"]["reviewed_tree_sha"] == "2b9273adf737d2bf6fac6870347085ac6191b055"
     frozen = json.loads(subprocess.check_output(["git", "show", f"{sha}:release/release-manifest.json"], cwd=ROOT, text=True))
     assert frozen["tag_published"] is False and frozen["tag_commit_sha"] is None
     assert {**frozen, "tag_published": True, "tag_commit_sha": sha} == manifest
