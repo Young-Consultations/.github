@@ -220,6 +220,69 @@ def v51_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]:
     return [] if valid else ["v5.1 binding: missing, mismatched or unsafe paired immutable evidence"]
 
 
+def v511_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]:
+    """Successor exact paired evidence. Publication stays denied until separately attested."""
+    expected = {
+        "consulting": ("Young-Consultations/consulting-playbook", "d5f5aa78b9e09843d44e73773a1d3bc64219b891",
+                       "595a61b704cfde2062006b2842f49845ae2655fe75f22771d905d66f693fa7fa",
+                       "20da69eee9d6035966d8c799938a2efeb2b710d90e6154c4c1ec8cd32f96c9db", "dca87987644d0128518a6e6a25e3ec384135e34a"),
+        "slugger": ("Young-Consultations/slugger", "ab31bd2dcf7a7f928f6d6b97f419652bdd8669b7",
+                    "95e98d3acee336a35590494d48deac26da3b1a02ec239d5d122167d469ca6611",
+                    "c07b43fb9c48a75577ef629bf2d1df1ebf48e878704ba7b1923c6914cce54064", "133a06106acfce58c889f664a9223513e07ad0ab"),
+    }
+    try:
+        stage = root / "release/staged-v5.1.1"
+        binding = rollback_policy.strict_json((stage / "binding.json").read_text())
+        control = binding["control_plane"]
+        valid = (
+            binding["production_readiness_claim"] is False and binding["activation_requested"] is False
+            and set(binding["adapters"]) == set(expected)
+            and control["proposed_tag"] == manifest["tag"] == "ai-sdlc-v5.1.1"
+            and control["resolved_commit_sha"] == manifest["tag_commit_sha"]
+            and (
+                (manifest["tag_published"] is False and control["resolved_commit_sha"] is None
+                 and control["reviewed_tree_sha"] is None and control["post_merge_ci_url"] is None
+                 and control.get("reviewed_pr_ci") is None
+                 and binding["status"] == "BLOCKED_UNPUBLISHED_CONTROL_PLANE")
+            )
+        )
+        for label, (repository, tree, report_digest, pin_digest, adapter_sha) in expected.items():
+            row = binding["adapters"][label]
+            entry = registry[repository]
+            evidence = entry["conformance"]
+            report_raw = (stage / "evidence" / f"{label}-report.json").read_bytes()
+            pin_raw = (stage / "evidence" / f"{label}-pin.json").read_bytes()
+            report = rollback_policy.strict_json(report_raw.decode())
+            pin = rollback_policy.strict_json(pin_raw.decode())
+            revision = pin.pop("adapter_revision")
+            computed = "sha256:" + hashlib.sha256(
+                json.dumps(dict(pin, adapter_revision=None), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+            valid = valid and (
+                row["repository"] == report["repository"] == repository and row["reviewed_tree_sha"] == tree
+                and row["proposed_tag"] == evidence["adapter_ref"] == "codex-adapter-v5.1.1"
+                and row["resolved_tag_commit_sha"] == row["reviewed_merge_commit"] == evidence["adapter_commit_sha"] == adapter_sha
+                and SHA.fullmatch(evidence["adapter_commit_sha"]) is not None
+                and row["report_path"] == evidence["report_path"] == ".ai-sdlc/conformance/tc-mvp-ci-001.json"
+                and hashlib.sha1(f"blob {len(report_raw)}\0".encode() + report_raw).hexdigest() == row["report_git_blob_sha"]
+                and hashlib.sha1(f"blob {len(pin_raw)}\0".encode() + pin_raw).hexdigest() == row["pin_git_blob_sha"]
+                and hashlib.sha256(report_raw).hexdigest() == row["report_sha256"] == evidence["report_sha256"] == report_digest
+                and hashlib.sha256(pin_raw).hexdigest() == row["pin_sha256"] == pin_digest
+                and revision == computed == report["adapter_revision"] == row["conformance_revision"]
+                and report["compatibility_sha"] == pin["compatibility_sha"] == evidence["compatibility_sha"]
+                and report["activation_requested"] is False and report["production_readiness_claim"] is False
+                and report["adapter_tag_published"] is False and report["activation_evidence_sufficient"] is True
+                and report["failures"] == [] and len(report["scenario_results"]) == 29
+                and len({r["id"] for r in report["scenario_results"]}) == 29
+                and all(r["result"] == "pass" for r in report["scenario_results"])
+                and bool(report["effect_traps"]) and all(type(n) is int and n == 0 for n in report["effect_traps"].values())
+                and entry["max_parallel_tasks"] == 1 and entry["draft_pr_only"] is True
+                and entry["idempotency"]["reusable_admission_releases"] == ["ai-sdlc-v5.1.1"]
+            )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        valid = False
+    return [] if valid else ["v5.1.1 binding: missing, mismatched or unsafe paired immutable evidence"]
+
+
 def validate(
     root: Path = ROOT, *, require_publishable: bool = False,
     require_candidate_ready: bool = False,
@@ -293,6 +356,8 @@ def validate(
         errors.extend(v5_control_binding_errors(root, manifest))
     elif require_release_binding and version == "5.1.0":
         errors.extend(v51_binding_errors(root, registry, manifest))
+    elif require_release_binding and version == "5.1.1":
+        errors.extend(v511_binding_errors(root, registry, manifest))
     activation = load_json(root / "config/codex-activation.json")
     targets = activation.get("targets")
     if activation.get("activation_format_version") != 1 or not isinstance(targets, dict):
@@ -336,9 +401,9 @@ def validate(
             or not roles["repositories"]
         ):
             errors.append("credential role manifest is invalid")
-        elif version in {"5.0.0", "5.1.0"}:
+        elif version in {"5.0.0", "5.1.0", "5.1.1"}:
             protected_targets = {"Young-Consultations/consulting-playbook": "consulting-playbook-codex"}
-            if version == "5.1.0":
+            if version in {"5.1.0", "5.1.1"}:
                 protected_targets["Young-Consultations/slugger"] = "slugger-codex-production"
             for repository, environment in protected_targets.items():
                 try:

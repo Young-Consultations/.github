@@ -185,9 +185,9 @@ def test_receiver_accepts_reviewed_split_release_composition(tmp_path):
     ).accepted
 
 
-@pytest.mark.parametrize(("release", "rejected"), [("ai-sdlc-v5.0.0", "ai-sdlc-v3.0.1"), ("ai-sdlc-v5.1.0", "ai-sdlc-v3.0.1"), ("ai-sdlc-v5.1.0", "ai-sdlc-v5.0.0")])
+@pytest.mark.parametrize(("release", "rejected"), [("ai-sdlc-v5.0.0", "ai-sdlc-v3.0.1"), ("ai-sdlc-v5.1.0", "ai-sdlc-v3.0.1"), ("ai-sdlc-v5.1.0", "ai-sdlc-v5.0.0"), ("ai-sdlc-v5.1.1", "ai-sdlc-v5.1.0"), ("ai-sdlc-v5.1.1", "ai-sdlc-v5.0.0")])
 def test_bundled_v5_policy_rejects_old_admission_and_accepts_v5(tmp_path, release, rejected):
-    policy_args = () if release == "ai-sdlc-v5.1.0" else (write_receiver_compatibility_policy(tmp_path, release, [release]),)
+    policy_args = () if release == "ai-sdlc-v5.1.1" else (write_receiver_compatibility_policy(tmp_path, release, [release]),)
     journal = FakeJournal()
     binding = {
         "contract_version": RESULT["contract_version"],
