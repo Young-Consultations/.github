@@ -8,21 +8,21 @@
     "source": "Young-Consultations/.github@main:config/codex-activation.json"
   },
   "control_plane": {
-    "release_version": "5.1.0",
+    "release_version": "5.1.1",
     "result_receiver_action": "actions/codex-result-receiver/action.yml",
     "result_receiver_workflow": ".github/workflows/codex-result-receiver.yml",
     "router_action": "actions/codex-router/action.yml",
     "router_workflow": ".github/workflows/codex-router.yml",
-    "tag": "ai-sdlc-v5.1.0",
-    "tag_commit_sha": "cc86d370e9db713f804bac6902fb4597f2f3e592",
-    "tag_published": true
+    "tag": "ai-sdlc-v5.1.1",
+    "tag_commit_sha": null,
+    "tag_published": false
   },
   "credential_role_manifest": {
     "path": "config/codex-credential-roles.json",
     "scope": "portfolio-to-consulting-and-slugger",
     "sha256": "345d5feeb6b2a4a0fddade8908d6154b5f1ca3f378e047c69d968a6e6fea72e5"
   },
-  "release_state": "published",
+  "release_state": "candidate",
   "rollback_policy": {
     "candidate": null,
     "real_resume_authorized": false,
@@ -40,7 +40,7 @@
       "contract_version": "ai-sdlc-contract/v2",
       "draft_pr_only": true,
       "enabled": true,
-      "workflow_ref": "Young-Consultations/consulting-playbook/.github/workflows/codex-execute.yml@codex-adapter-v5.1.0"
+      "workflow_ref": "Young-Consultations/consulting-playbook/.github/workflows/codex-execute.yml@codex-adapter-v5.1.1"
     },
     "Young-Consultations/portfolio-tasks": {
       "contract_version": "ai-sdlc-contract/v2",
@@ -52,7 +52,7 @@
       "contract_version": "ai-sdlc-contract/v2",
       "draft_pr_only": true,
       "enabled": true,
-      "workflow_ref": "Young-Consultations/slugger/.github/workflows/codex-execute.yml@codex-adapter-v5.1.0"
+      "workflow_ref": "Young-Consultations/slugger/.github/workflows/codex-execute.yml@codex-adapter-v5.1.1"
     }
   }
 }

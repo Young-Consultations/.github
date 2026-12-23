@@ -1,0 +1,40 @@
+{
+  "pin_format_version": 2,
+  "organization_repository": "Young-Consultations/.github",
+  "compatibility_sha": "e27b8a541afbd27b4be5606a19ffa43637ad312a",
+  "fixture_set": "TC-MVP-CI-001",
+  "fixture_version": "2.3.0",
+  "adapter_revision": "sha256:22d6c4e374814543d044b2601b85e89fbf4bca9e9737ec8db362d97d45253290",
+  "compatibility_files": {
+    "contracts/task-contract.schema.json": "d95673363eb7f825eb64b73ddb0468c787078ce4",
+    "contracts/execution-input.schema.json": "b2b16cfda619c82d73a5e78ae34566feb6b83224",
+    "contracts/execution-result.schema.json": "02ba5fd11b6903f50eccc283679c0b5ac85c4714",
+    "tests/fixtures/mvp-v2/manifest.json": "1656140614973245cf288380e6bcc89f83d8e51f",
+    "tests/fixtures/mvp-v2/scenarios.json": "d0b20b7272bcb38871cb07e51f6a1141eb1f4f04",
+    "tests/fixtures/mvp-v2/expected-results.json": "b45c6921f029220b2f3138d5cd2d9443499a3171"
+  },
+  "target_files": {
+    ".github/workflows/ci.yml": "ed61c8ae4a38cf0a1a383a414c534d0ce125e078",
+    ".github/workflows/codex-execute.yml": "bfbfaa366d665b9a94d442101b80e39be2ec89e1",
+    ".github/workflows/publication-canary.yml": "9137d39d7e3c63cd465c2333b7926367d7c88ab6",
+    "config/slugger-nested-wheelhouse.lock": "b80125c7ad9e6eeec0864feb71bc9796ee2c3f6a",
+    "config/slugger-runtime-cp311-x64.lock": "c80a5674c8f26da2a0399316d17bf2f50f0adf96",
+    "mvp/basic_runner.py": "8b319cb2eda8afec5d0e5caa5a9274dd8ccdd950",
+    "scripts/candidate_test_sandbox.py": "561f877b563e09159f08295a818cb48ad8656bb7",
+    "scripts/codex_auth_handoff.py": "c66ecf1c01a8cd04178ebe0b865069fc64d2d30c",
+    "scripts/codex_target_adapter.py": "bcc7f06d30e1c0a610cc588b90253d1f418df6e3",
+    "scripts/publication_canary.py": "031e1feb8ba87ae7d5e80677f38824e083139b8f",
+    "scripts/publication_canary_transport.py": "79d3ac13722dac63bdd522b9463a180fd999147a",
+    "scripts/publication_readiness.py": "da1694cd87be514986f96862c1db07c36217d462",
+    "scripts/run_tc_mvp_ci_001.py": "b02f5667b8778d5395dee9f75171fdb1c6378d47",
+    "scripts/task_content_baseline.py": "f854b5769b4921aca4dfc8055e03af7dad2ee8e2",
+    "scripts/task_content_checkout.py": "ec4edd073a13a61f8ad9a830b82dbfa404ff4386",
+    "scripts/test_codex_execute_contract.py": "6c0b33acaf9513fee3bec967e91ce5f4512529e9",
+    "scripts/test_publication_canary_transport.py": "22163c03fe56eb3e95b523d135d5a581e1be9061",
+    "scripts/test_validate_repository.py": "1739909d446bf4c29128f239184393c728610a5d",
+    "scripts/validate_repository.py": "f75ae2738cd2a78c1dec28aa4c3fa9f3a75e2562",
+    "scripts/verify_slugger_wheelhouse.py": "307c76b1f81c4a5ee4379db5ff306c9c527a59f2",
+    "tests/test_next_mvp_convergence.py": "cd3483b2c6e1aaacd63301f70a87c605fc362fb9",
+    "tests/test_workflow_contract.py": "7196c0591b1aa5ca9ce2a3c9969e297aff6f2ecc"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "status": "BLOCKED_UNPUBLISHED_CONTROL_PLANE",
+  "production_readiness_claim": false,
+  "activation_requested": false,
+  "adapters": {
+    "consulting": {
+      "repository": "Young-Consultations/consulting-playbook",
+      "reviewed_tree_sha": "d5f5aa78b9e09843d44e73773a1d3bc64219b891",
+      "proposed_tag": "codex-adapter-v5.1.1",
+      "resolved_tag_commit_sha": "dca87987644d0128518a6e6a25e3ec384135e34a",
+      "reviewed_merge_commit": "dca87987644d0128518a6e6a25e3ec384135e34a",
+      "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
+      "report_sha256": "595a61b704cfde2062006b2842f49845ae2655fe75f22771d905d66f693fa7fa",
+      "pin_sha256": "20da69eee9d6035966d8c799938a2efeb2b710d90e6154c4c1ec8cd32f96c9db",
+      "report_git_blob_sha": "cc71ba97456e1e2c203e692ba148cc8e46b30caf",
+      "pin_git_blob_sha": "2d623609c17ef07f30d2d03ab02195b299dac813",
+      "conformance_revision": "sha256:efa9e0981865e937bf4cb24ea2f04aac5ddfb002a78023b6c8c754ada26ba925"
+    },
+    "slugger": {
+      "repository": "Young-Consultations/slugger",
+      "reviewed_tree_sha": "ab31bd2dcf7a7f928f6d6b97f419652bdd8669b7",
+      "proposed_tag": "codex-adapter-v5.1.1",
+      "resolved_tag_commit_sha": "133a06106acfce58c889f664a9223513e07ad0ab",
+      "reviewed_merge_commit": "133a06106acfce58c889f664a9223513e07ad0ab",
+      "report_path": ".ai-sdlc/conformance/tc-mvp-ci-001.json",
+      "report_sha256": "95e98d3acee336a35590494d48deac26da3b1a02ec239d5d122167d469ca6611",
+      "pin_sha256": "c07b43fb9c48a75577ef629bf2d1df1ebf48e878704ba7b1923c6914cce54064",
+      "report_git_blob_sha": "6936f9d7f5b8743601a57830bc4bbf4987bdd7ee",
+      "pin_git_blob_sha": "cbf593312fffbfbe11570a4aef2c652bab6f93ec",
+      "conformance_revision": "sha256:22d6c4e374814543d044b2601b85e89fbf4bca9e9737ec8db362d97d45253290"
+    }
+  },
+  "control_plane": {
+    "proposed_tag": "ai-sdlc-v5.1.1",
+    "resolved_commit_sha": null,
+    "reviewed_tree_sha": null,
+    "post_merge_ci_url": null,
+    "reviewed_pr_ci": null
+  }
+}
