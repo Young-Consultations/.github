@@ -221,7 +221,7 @@ def v51_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]:
 
 
 def v511_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]:
-    """Successor exact paired evidence. Publication stays denied until separately attested."""
+    """Exact paired successor evidence and immutable publication; no live readiness authority."""
     expected = {
         "consulting": ("Young-Consultations/consulting-playbook", "d5f5aa78b9e09843d44e73773a1d3bc64219b891",
                        "595a61b704cfde2062006b2842f49845ae2655fe75f22771d905d66f693fa7fa",
@@ -244,6 +244,22 @@ def v511_binding_errors(root: Path, registry: dict, manifest: dict) -> list[str]
                  and control["reviewed_tree_sha"] is None and control["post_merge_ci_url"] is None
                  and control.get("reviewed_pr_ci") is None
                  and binding["status"] == "BLOCKED_UNPUBLISHED_CONTROL_PLANE")
+                or
+                (manifest["tag_published"] is True and control["resolved_commit_sha"] == "c026690af4f83e29ccb546af46e5b7b2d0872b81"
+                 and control["reviewed_tree_sha"] == "5b93ed6003079a886b19a5931a04d2f081418550"
+                 and control["post_merge_ci_url"] == "https://github.com/Young-Consultations/.github/actions/runs/51385281368"
+                 and control.get("reviewed_pr_ci") == {
+                     "event": "pull_request",
+                     "pull_request": 137,
+                     "head_commit_sha": "3d56629628133fe944624c8c819c6c693f14375e",
+                     "head_tree_sha": "5b93ed6003079a886b19a5931a04d2f081418550",
+                     "runs": [
+                         "https://github.com/Young-Consultations/.github/actions/runs/51382471442",
+                         "https://github.com/Young-Consultations/.github/actions/runs/51382471294",
+                         "https://github.com/Young-Consultations/.github/actions/runs/51382471352",
+                     ],
+                 }
+                 and binding["status"] == "ATTESTED_PUBLICATION_BLOCKED_ADOPTION")
             )
         )
         for label, (repository, tree, report_digest, pin_digest, adapter_sha) in expected.items():

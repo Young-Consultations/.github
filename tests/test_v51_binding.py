@@ -45,7 +45,7 @@ def test_v5_deny_only_identity_remains_exact(version,tag):
     assert rollback_policy.manifest_errors(m)
 
 
-@pytest.mark.parametrize("fault", ["event", "head", "tree", "runs", "post_merge", "merge"])
+@pytest.mark.parametrize("fault", ["event", "head", "tree", "runs", "post_merge", "merge", "correlated_commit", "status", "readiness", "activation", "candidate_mode"])
 def test_published_pr_ci_attestation_denies_tamper(tmp_path, fault):
     manifest=json.loads((ROOT/"release/release-manifest.json").read_text())
     if not manifest["tag_published"]:
@@ -63,6 +63,13 @@ def test_published_pr_ci_attestation_denies_tamper(tmp_path, fault):
     elif fault=="runs": ci["runs"]=ci["runs"][:-1]
     elif fault=="post_merge": control["post_merge_ci_url"]=ci["runs"][0]
     elif fault=="merge": control["resolved_commit_sha"]="0"*40
+    elif fault=="correlated_commit":
+        control["resolved_commit_sha"]="0"*40
+        manifest["tag_commit_sha"]="0"*40
+    elif fault=="status": b["status"]="READY"
+    elif fault=="readiness": b["production_readiness_claim"]=True
+    elif fault=="activation": b["activation_requested"]=True
+    elif fault=="candidate_mode": manifest["tag_published"]=False
     path.write_text(json.dumps(b))
     assert validate_release.v511_binding_errors(tmp_path,registry,manifest)
 
@@ -73,3 +80,25 @@ def test_v51_evidence_and_tag_remain_historical():
     for name in ("binding.json", "evidence/consulting-pin.json", "evidence/consulting-report.json", "evidence/slugger-pin.json", "evidence/slugger-report.json"):
         path = "release/staged-v5.1/" + name
         assert (ROOT/path).read_bytes() == subprocess.check_output(["git", "show", "4cfc7e27e3712de321daf257d209ec350578089c:" + path], cwd=ROOT)
+
+
+def test_v511_published_tag_is_exact_reviewed_candidate_and_controls_remain_frozen():
+    manifest = json.loads((ROOT/"release/release-manifest.json").read_text())
+    if not manifest["tag_published"]:
+        pytest.skip("publication attestation not present at immutable candidate")
+    tag = "ai-sdlc-v5.1.1"
+    sha = subprocess.check_output(["git", "rev-parse", f"refs/tags/{tag}^{{commit}}"], cwd=ROOT, text=True).strip()
+    tree = subprocess.check_output(["git", "rev-parse", f"refs/tags/{tag}^{{tree}}"], cwd=ROOT, text=True).strip()
+    assert sha == manifest["tag_commit_sha"] == "c026690af4f83e29ccb546af46e5b7b2d0872b81"
+    assert tree == "5b93ed6003079a886b19a5931a04d2f081418550"
+    frozen = json.loads(subprocess.check_output(["git", "show", f"{sha}:release/release-manifest.json"], cwd=ROOT, text=True))
+    assert frozen["tag_published"] is False and frozen["tag_commit_sha"] is None
+    assert {**frozen, "tag_published": True, "tag_commit_sha": sha} == manifest
+    for path in (
+        "config/codex-activation.json",
+        "config/codex-repositories.json",
+        "config/codex-credential-roles.json",
+        "config/codex-result-trust.json",
+        "config/codex-result-receiver-compatibility.json",
+    ):
+        assert (ROOT/path).read_bytes() == subprocess.check_output(["git", "show", f"{sha}:{path}"], cwd=ROOT)
