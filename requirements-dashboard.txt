@@ -1,0 +1,2 @@
+# Optional offline dashboard only; not a V5 runtime dependency.
+streamlit>=1.40,<2
