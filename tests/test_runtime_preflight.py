@@ -38,7 +38,7 @@ def test_current_runtime_record_is_generated_from_authoritative_state():
     value = json.loads(path.read_text(encoding="utf-8"))
     manifest = json.loads(Path("release/release-manifest.json").read_text())
     assert value["release_state"] == ("published" if manifest["tag_published"] else "candidate")
-    assert value["control_plane"]["tag"] == "ai-sdlc-v5.1.1"
+    assert value["control_plane"]["tag"] == "ai-sdlc-v5.1.2"
     assert value["control_plane"]["tag_published"] is manifest["tag_published"]
     assert value["control_plane"]["tag_commit_sha"] == manifest["tag_commit_sha"]
     assert value["activation"]["enabled_targets"] == [
