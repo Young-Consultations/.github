@@ -12,10 +12,35 @@ package are released as one immutable compatibility unit. Current activation in
 that consumer compatibility unit. See [release, upgrade,
 deprecation, and rollback procedures](docs/releases.md).
 
-The published `ai-sdlc-v5.0.0` tag resolves to reviewed PR #126 merge
+## Current published baseline (2026-12-23)
+
+The published control-plane tag `ai-sdlc-v5.1.2` resolves to
+`218229b9c330af45d4bfe27764d2fe8d624d8f0b`. The current
+[runtime record](release/current-runtime.json) and [activation policy](config/codex-activation.json)
+identify exactly two enabled targets: consulting-playbook and Slugger. Their
+immutable `codex-adapter-v5.1.2` commits are respectively
+`2c3ba084056ae100aaa4bacda9bdf33139b41973` and
+`ede0e79bcb137c4e5d5c319a046317a1d212a73a`. Portfolio source routing is pinned
+to the same control-plane release. Mutable activation is distinct from release identity.
+
+The [December 23 owner closeout](https://github.com/Young-Consultations/.github/issues/129#issuecomment-8012446794)
+accepts SF-001 Core v1.0 and Slugger enablement. Slugger verify-only portfolio
+[#185](https://github.com/Young-Consultations/portfolio-tasks/issues/185) passed;
+REAL [#186](https://github.com/Young-Consultations/portfolio-tasks/issues/186)
+produced an authenticated managed draft. Workflow and technical success do not
+establish intent satisfaction or merge acceptance: original Slugger #122 and
+independently corrected draft #123 remain unmerged. Portfolio #178 remains the
+sole trusted implementation capture within its existing V5 trust domain. No
+additional execution, replay, release, merge, deployment or target change is
+authorized by this record. Rollback remains deny-only.
+
+The historical `ai-sdlc-v5.0.0` tag resolves to reviewed PR #126 merge
 `3cce887fc393fa80ed8f79308ca9b9c7241ce622`; its immutable consulting adapter
 `codex-adapter-v5.0.0` resolves to `e4328a6ddde2da6e691b8127b01863b659a5537b`.
-The publication attestation, source migration, protected readiness and one governed REAL delivery are accepted as recorded in the [V5.0.0 release record](docs/releases/5.0.0.md). Only consulting-playbook is enabled; further REAL execution requires separate human authorization. V5.13 final owner acceptance is pending. The [staged V5 runbook](release/staged-v5/README.md) is historical evidence, not a sequence to repeat.
+See the [V5.0.0 release record](docs/releases/5.0.0.md) for release-specific
+publication, source migration, readiness and #178 acceptance evidence. The
+[staged V5 runbook](release/staged-v5/README.md) is historical, not a sequence
+to repeat.
 
 The historical [`ai-sdlc-v4.0.0` release](docs/releases/4.0.0.md) resolves
 to reviewed PR #116 merge commit `6e51f058bf828b0732cb1b773ba1835acaa1d5cd`.
@@ -113,7 +138,7 @@ workflow formerly displayed as `Router contract tests`; because the display
 name and filename changed, branch protection must be updated after merge to
 require the new `AI-SDLC Contract Tests` job checks.
 
-The 2.3.2 recovery release retains the separate publishability gate:
+The historical 2.3.2 recovery release introduced the separate publishability gate:
 
 ```console
 python scripts/validate_release.py --require-publishable
@@ -135,9 +160,8 @@ Production-path verification proceeds in this order:
 The contract workflow performs no dispatch, Codex execution, issue mutation,
 branch creation, or pull-request publication. The router smoke test remains a
 separate execution-level test. The organization control plane does not execute
-target changes. Its separately authorized `codex-execute.yml` target adapter is
-implemented and has a deterministic no-real-effects conformance candidate, but
-it remains disabled and untagged pending review. Its target-only credentials
+target changes. Its registered `codex-execute.yml` target adapter remains disabled; consult the
+current registry for its immutable compatibility identity. Its target-only credentials
 must remain isolated from router and receiver credentials.
 
 The reusable router defaults to canonical `execution_mode: implement` for
@@ -153,10 +177,8 @@ request.
 It owns the canonical schemas, shared Python validator, immutable
 target-capability registry, mutable target activation state, organization
 router, result-receiver boundary, and contract tests. It validates and routes
-work but does not execute repository changes. `consulting-playbook` is the sole
-enabled target after approval of its immutable passing adapter evidence and
-target-compatibility result. `.github`, `portfolio-tasks`, and `slugger` remain
-disabled pending separate enablement decisions.
+work but does not execute repository changes. `consulting-playbook` and `slugger` are the only enabled targets, with immutable
+V5.1.2 adapter evidence. `.github` and `portfolio-tasks` remain disabled.
 
 The four registered target repositories—`.github`, `portfolio-tasks`,
 `consulting-playbook`, and `slugger`—own their `codex-execute.yml` workflows.
@@ -184,14 +206,12 @@ by delivery ID, and forwards one validated `repository_dispatch` projection. It
 loads trusted journal-author identities from
 [`config/codex-result-trust.json`](config/codex-result-trust.json) through a
 self-pinned composite action in the same immutable control-plane release;
-the enabled V5 target supplies only the dedicated
+each enabled V5 target supplies only the dedicated
 `RESULT_WRITER_PRIVATE_KEY`; the receiver mints a fresh short-lived
 `ai-sdlc-result-writer` installation token scoped to `portfolio-tasks` and
 passes only that token to its immutable action. It never uses the
 caller-associated reusable-workflow context to select policy content.
 The current reviewed author lists are explicit policy, not permissive defaults.
-`consulting-playbook` is the sole enabled target; its registry entry records
-immutable passing adapter evidence sufficient for activation, and the
-target-compatibility workflow is green. `.github`, `portfolio-tasks`, and
-`slugger` remain disabled. See the [next-MVP path
+Both enabled targets' registry entries record immutable passing adapter evidence;
+`.github` and `portfolio-tasks` remain disabled. See the [next-MVP path
 audit](docs/next-mvp-path-audit.md).
